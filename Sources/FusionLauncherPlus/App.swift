@@ -257,6 +257,7 @@ final class AppModel {
         log.post(.info, "Opened the database (\(profiles) profiles)", source: "App")
         // A temporary ROM copy left by a crash or a forced quit.
         GameLaunch.removeLeftoverROMs(in: DataFolder.runROM)
+        DataFolder.removeOldBuildFolders()
         if DataFolder.isMissing { log.post(.warning, "The data folder's disk isn't connected: \(DataFolder.url.path)", source: "Data") }
     }
 }

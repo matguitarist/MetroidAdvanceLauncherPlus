@@ -26,6 +26,8 @@ public struct GameBuilder: Sendable {
         case library(String, String)
         /// The built game needs a library from outside macOS and its own folder, such as Homebrew's.
         case linksOutside([String])
+        /// The build folder's path has a space, which build scripts don't survive.
+        case pathWithSpace(String)
         /// git couldn't fetch a source: no connection, or GitHub refused.
         case fetch(String)
         /// A download got no answer at all: offline, or a firewall (LuLu, Little Snitch) holding the app back.
@@ -108,6 +110,7 @@ public struct GameBuilder: Sendable {
     /// Runs every step and returns the folder holding the built game (`MetroidFusionRecomp` and `assets/`).
     /// `rom` must be a plain .gba file (`GameLaunch.prepareROM` gives one).
     public func build(rom: URL, cancel: Shell.CancelFlag? = nil, progress: Progress = Progress()) async throws -> URL {
+        guard !work.path.contains(" ") else { throw Failure.pathWithSpace(work.path) }
         progress.step(.sources)
         try await fetchSources(cancel: cancel, log: progress.line)
         try await applyPatches(log: progress.line)
@@ -293,7 +296,7 @@ public struct GameBuilder: Sendable {
         let environment = ["PATH": BuildTools.path(ninja: tools.ninja)]
         let tail = TailLines(keep: 6)
         let output = try await Shell.run(tool.path, arguments, options: Shell.Options(
-            directory: directory ?? work, environment: environment, stdout: .discard, stderr: .merged,
+            directory: directory ?? work, environment: environment, stdout: .capture, stderr: .merged,
             timeout: .seconds(3600), cancel: cancel, onLine: { line in
                 tail.add(line)
                 log(line)

@@ -78,6 +78,12 @@ extension BuildRecipe {
 }
 
 public enum BuildTools {
+    /// Where building happens: `caches` (~/Library/Caches/<app>), or `temporary` when that path has a space.
+    /// Build scripts don't all survive one: SDL2's install loses its own library in "Application Support".
+    public static func root(caches: URL, temporary: URL) -> URL {
+        caches.path.contains(" ") ? temporary : caches
+    }
+
     /// The oldest macOS the game and its libraries are built for.
     public static let deploymentTarget = "14.0"
 
@@ -160,6 +166,7 @@ public enum BuildTools {
     static func libraries(_ recipe: BuildRecipe, cmake: URL, ninja: URL, in folder: URL, cancel: Shell.CancelFlag?,
                           log: @escaping @Sendable (String) -> Void) async throws -> URL {
         let fm = FileManager.default
+        guard !folder.path.contains(" ") else { throw GameBuilder.Failure.pathWithSpace(folder.path) }
         let prefix = folder.appending(path: "libs-\(recipe.librariesKey)", directoryHint: .isDirectory)
         let complete = prefix.appending(path: ".complete")
         if fm.fileExists(atPath: complete.path) { return prefix }
@@ -180,7 +187,7 @@ public enum BuildTools {
                               ["--install", build.path]] {
                 let tail = GameBuilder.TailLines(keep: 6)
                 let output = try await Shell.run(cmake.path, arguments, options: Shell.Options(
-                    directory: folder, environment: environment, stdout: .discard, stderr: .merged, timeout: .seconds(1800), cancel: cancel,
+                    directory: folder, environment: environment, stdout: .capture, stderr: .merged, timeout: .seconds(1800), cancel: cancel,
                     onLine: { line in tail.add(line); log(line) }))
                 if output.cancelled { throw CancellationError() }
                 guard output.succeeded else { throw GameBuilder.Failure.library(name, tail.lines.joined(separator: "\n")) }

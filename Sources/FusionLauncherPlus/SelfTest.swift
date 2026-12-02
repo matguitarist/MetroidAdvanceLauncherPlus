@@ -168,7 +168,7 @@ extension SelfTest {
     }
 
 
-    /// S-013: profiles and builds follow the data folder to another place and back; a refused move changes nothing.
+    /// S-013: profiles follow the data folder to another place and back; a refused move changes nothing.
     private static func checkDataFolderMove(model: AppModel) async {
         let fm = FileManager.default
         let profile = Profile(name: "Moving", gameVersion: "0.4.6")
@@ -176,9 +176,6 @@ extension SelfTest {
         try? model.context.save()
         try? fm.createDirectory(at: profile.gameFolder, withIntermediateDirectories: true)
         try? Data("save".utf8).write(to: profile.gameFolder.appending(path: "saves.srm"))
-        let download = DataFolder.builds.appending(path: "selftest/source.txt")
-        try? fm.createDirectory(at: download.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try? Data("zip".utf8).write(to: download)
         let original = DataFolder.url
         let before = files(in: original)
 
@@ -191,7 +188,7 @@ extension SelfTest {
         await model.moveDataFolder(into: target)
         check("the data folder moves", model.dataMoveError == nil
               && DataFolder.url.deletingLastPathComponent().path == target.resolvingSymlinksInPath().path, model.dataMoveError ?? DataFolder.url.path)
-        check("profiles and downloads follow the data folder", files(in: DataFolder.url) == before
+        check("profiles follow the data folder", files(in: DataFolder.url) == before
               && fm.fileExists(atPath: profile.gameFolder.appending(path: "saves.srm").path), "\(files(in: DataFolder.url))")
         check("the old data folder is gone", !fm.fileExists(atPath: original.path))
         check("the database stays where it was", fm.fileExists(atPath: Store.url.path)
@@ -202,7 +199,6 @@ extension SelfTest {
         check("the data folder moves back", DataFolder.testLocation == nil && files(in: original) == before, DataFolder.url.path)
         try? fm.removeItem(at: target)
         try? fm.removeItem(at: profile.folder)
-        try? fm.removeItem(at: download.deletingLastPathComponent())
         model.context.delete(profile)
         try? model.context.save()
         model.dataMoveError = nil

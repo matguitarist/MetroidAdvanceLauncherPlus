@@ -66,6 +66,18 @@ import Testing
         #expect(GameBuilder.outsideLibraries(otool: homebrew) == ["/opt/homebrew/opt/freetype/lib/libfreetype.6.dylib"])
     }
 
+    @Test func buildingNeverHappensInAPathWithASpace() async throws {
+        let caches = URL(fileURLWithPath: "/Users/sam/Library/Caches/FusionLauncherPlus")
+        let temporary = URL(fileURLWithPath: "/var/folders/xy/T/FusionLauncherPlus")
+        #expect(BuildTools.root(caches: caches, temporary: temporary) == caches)
+        #expect(BuildTools.root(caches: URL(fileURLWithPath: "/Users/Sam Lee/Library/Caches/FusionLauncherPlus"), temporary: temporary) == temporary)
+        // "Application Support" broke SDL2's install (2026-12-02): such a folder is refused before anything runs.
+        let spaced = URL(fileURLWithPath: "/tmp/Application Support \(UUID())", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: spaced) }
+        let builder = GameBuilder(recipe: .bundled, work: spaced, tools: .init(cmake: spaced, ninja: spaced, prefix: spaced))
+        await #expect(throws: GameBuilder.Failure.pathWithSpace(spaced.path)) { try await builder.build(rom: spaced) }
+    }
+
     @Test func ninjaProgressIsRead() {
         #expect(GameBuilder.ninjaProgress("[12/138] Building CXX object x.o") ?? (0, 0) == (12, 138))
         #expect(GameBuilder.ninjaProgress("[0/0] nothing") == nil)

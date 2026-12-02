@@ -60,11 +60,26 @@ nonisolated enum DataFolder {
         return FolderMove.size(of: folder, excluding: keeping(for: folder))
     }
 
+    /// Where building happens (S-002, S-003). Everything in it can be made again, so it lives in Caches, not
+    /// with the profiles, and never in a path with a space (`BuildTools.root`). Test runs keep it beside their data.
+    static var buildRoot: URL {
+        if Store.isOverridden {
+            return url.deletingLastPathComponent().appending(path: url.lastPathComponent + "-build", directoryHint: .isDirectory)
+        }
+        return BuildTools.root(caches: URL.cachesDirectory.appending(path: "FusionLauncherPlus", directoryHint: .isDirectory),
+                               temporary: FileManager.default.temporaryDirectory.appending(path: "FusionLauncherPlus", directoryHint: .isDirectory))
+    }
+
     /// The game's sources and build files, one folder per recipe (S-003).
-    static var builds: URL { url.appending(path: "Builds", directoryHint: .isDirectory) }
+    static var builds: URL { buildRoot.appending(path: "Builds", directoryHint: .isDirectory) }
 
     /// CMake, Ninja, and SDL2 and FreeType built from source (S-002), shared by every build.
-    static var tools: URL { url.appending(path: "Tools", directoryHint: .isDirectory) }
+    static var tools: URL { buildRoot.appending(path: "Tools", directoryHint: .isDirectory) }
+
+    /// Builds and tools from before they moved to Caches (2026-12-02), removed at launch.
+    static func removeOldBuildFolders() {
+        for name in ["Builds", "Tools"] { try? FileManager.default.removeItem(at: url.appending(path: name, directoryHint: .isDirectory)) }
+    }
 
     /// One folder per profile: `<id>/game/` and `<id>/profile.json`.
     static var profiles: URL { url.appending(path: "Profiles", directoryHint: .isDirectory) }
@@ -137,6 +152,7 @@ extension GameBuilder.Failure {
         case .damagedTool(let name): String(localized: "The download of \(name) was damaged. Try again.")
         case .library(let name, _): String(localized: "Building \(name) failed. Show Log has the details.")
         case .linksOutside: String(localized: "The game was built against libraries from outside macOS. Show Log has the details.")
+        case .pathWithSpace: String(localized: "The build folder's path has a space in it, which the build tools can't use.")
         case .fetch: String(localized: "Unable to get the sources from GitHub. Check your connection, then try again.")
         case .wrongCommit(let name): String(localized: "GitHub sent a different version of \(name) than expected. Try again later.")
         case .patch(let name): String(localized: "Fusion Launcher Plus couldn't apply its change “\(name)” to the sources.")

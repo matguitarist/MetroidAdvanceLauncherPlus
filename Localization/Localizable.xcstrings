@@ -4061,16 +4061,6 @@
         }
       }
     },
-    "Profiles with their saves, the game's sources and logs. Moving copies them, checks the copy, then deletes the old folder.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les profils avec leurs sauvegardes, les sources du jeu et les journaux. Le déplacement les copie, vérifie la copie, puis supprime l’ancien dossier."
-          }
-        }
-      }
-    },
     "Progress since your last save is lost.": {
       "localizations": {
         "fr": {
@@ -4317,6 +4307,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gratuit chez Apple, environ 1 Go, installé une seule fois."
+          }
+        }
+      }
+    },
+    "The build folder's path has a space in it, which the build tools can't use.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le chemin du dossier de compilation contient une espace, ce que les outils de compilation ne gèrent pas."
+          }
+        }
+      }
+    },
+    "Profiles with their saves, and logs. Moving copies them, checks the copy, then deletes the old folder.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les profils avec leurs sauvegardes, et les journaux. Le déplacement les copie, vérifie la copie, puis supprime l’ancien dossier."
           }
         }
       }

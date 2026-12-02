@@ -146,7 +146,7 @@ struct DataFolderSection: View {
     private var footer: String {
         if model.game != nil { return String(localized: "Quit the game to move the data folder.") }
         if model.install != nil { return String(localized: "Wait for the build to finish to move the data folder.") }
-        return String(localized: "Profiles with their saves, the game's sources and logs. Moving copies them, checks the copy, then deletes the old folder.")
+        return String(localized: "Profiles with their saves, and logs. Moving copies them, checks the copy, then deletes the old folder.")
     }
 
     private func measure() async {
