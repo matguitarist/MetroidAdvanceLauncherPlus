@@ -76,6 +76,64 @@ public enum ProfileBuilder {
         return profile.appending(path: "game", directoryHint: .isDirectory)
     }
 
+    /// Rebuild (S-031): swaps the new executable, libraries and `assets/` into an existing profile's
+    /// `game/`, keeping everything else there (saves, config.ini, keybinds.ini, input.ini, logs).
+    /// The new files are staged first; if a swap fails, the old ones are put back.
+    @discardableResult
+    public static func update(build: URL, executable: String, profile: URL, info: Info) throws(Failure) -> URL {
+        let fm = FileManager.default
+        let binary = build.appending(path: executable)
+        guard fm.isExecutableFile(atPath: binary.path) else { throw .missingExecutable }
+        let game = profile.appending(path: "game", directoryHint: .isDirectory)
+        let staging = profile.appending(path: "game.partial", directoryHint: .isDirectory)
+        let old = profile.appending(path: "game.old", directoryHint: .isDirectory)
+        try? fm.removeItem(at: staging)
+        try? fm.removeItem(at: old)
+        defer { try? fm.removeItem(at: staging) }
+        var names: [String] = []
+        do {
+            try fm.createDirectory(at: staging, withIntermediateDirectories: true)
+            try fm.copyItem(at: binary, to: staging.appending(path: executable))
+            names.append(executable)
+            for library in (try fm.contentsOfDirectory(atPath: build.path)) where library.hasSuffix(".dylib") {
+                try fm.copyItem(at: build.appending(path: library), to: staging.appending(path: library))
+                names.append(library)
+            }
+            let assets = build.appending(path: "assets", directoryHint: .isDirectory)
+            if fm.fileExists(atPath: assets.path) {
+                try fm.copyItem(at: assets, to: staging.appending(path: "assets"))
+                names.append("assets")
+            }
+            try fm.createDirectory(at: old, withIntermediateDirectories: true)
+            try fm.createDirectory(at: game.appending(path: "saves", directoryHint: .isDirectory), withIntermediateDirectories: true)
+        } catch {
+            throw .copyFailed("\(error)")
+        }
+        var swapped: [String] = []
+        do {
+            for name in names {
+                let current = game.appending(path: name)
+                if fm.fileExists(atPath: current.path) { try fm.moveItem(at: current, to: old.appending(path: name)) }
+                swapped.append(name)
+                try fm.moveItem(at: staging.appending(path: name), to: current)
+            }
+            try info.write(to: profile)
+        } catch {
+            // Put the old game back as it was.
+            for name in swapped {
+                let current = game.appending(path: name), previous = old.appending(path: name)
+                if fm.fileExists(atPath: previous.path) {
+                    try? fm.removeItem(at: current)
+                    try? fm.moveItem(at: previous, to: current)
+                }
+            }
+            try? fm.removeItem(at: old)
+            throw .copyFailed("\(error)")
+        }
+        try? fm.removeItem(at: old)
+        return game
+    }
+
     /// True when the file carries com.apple.quarantine. A game built on this Mac never does.
     public static func isQuarantined(_ file: URL) -> Bool {
         getxattr(file.path, "com.apple.quarantine", nil, 0, 0, XATTR_NOFOLLOW) >= 0

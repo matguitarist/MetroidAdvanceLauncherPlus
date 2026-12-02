@@ -234,7 +234,7 @@ Status: todo
 ### S-046 Play Zero Mission to a save station (owner)
 Acceptance:
 - [manual] New game, play to the first save station, save, quit, start again: the save loads.
-Status: todo
+Status: done (2026-12-02; the owner played to a save station)
 
 ## M2 Tune the game (0.1.0)
 
@@ -245,14 +245,14 @@ Depends: S-004
 Acceptance:
 - [unit] Changes are written to the profile's `config.ini` keeping unknown keys, comments and order.
 - [self] The game starts with the chosen settings. [U] which keys the Fusion build reads.
-Status: todo
+Status: done (2026-12-02; window, size, Sharp/Pixel-perfect/Smooth, whole multiples, five GBA screen colour models and scanlines, passed with --scale, --sharp-filter, --screen…; unit tests, self-test, both games played 300 frames with them)
 
 ### S-011 Sound
 As the player, I set volume and turn audio on or off.
 Screens: settings-sound
 Acceptance:
 - [unit] The volume key is written and clamped; the game's `--volume` matches it.
-Status: todo
+Status: done (2026-12-02; volume via --volume, enhanced mixer in [Audio]; unit tests)
 
 ### S-012 Controller and keys
 As the player, I see which controller is connected, remap buttons and keys, and choose which button
@@ -262,7 +262,7 @@ Acceptance:
 - [unit] `keybinds.ini` and the `[KeyMap]`/hotkey keys round-trip without loss.
 - [self] A connected controller is named (GameController framework).
 - [self] Turbo can be moved off the R trigger.
-Status: todo
+Status: done (2026-12-02; keys in keybinds.ini, shortcuts in [KeyMap], controller buttons in input.ini through our controller-mapping patch, recipe 2026.12.02.2; the game seeded input.ini in a real run)
 
 ### S-013 Move the data folder
 As the player, I move Metroid Advance Launcher Plus's data folder to another drive in Settings › General.
@@ -291,7 +291,7 @@ Acceptance:
 - [unit] `saves/`, `config.ini` (merged with new keys), `keybinds.ini` and `logs/` survive; the old game
   is kept until the new one starts once.
 - [self] Roll Back returns to the previous build.
-Status: todo
+Status: done in part (2026-12-02; Rebuild from the Play page banner or the Profile menu keeps saves and settings and backs up first; self-test rebuilds Zero Mission. Roll Back and recipes from releases wait for S-030)
 
 ### S-032 Manage profiles
 As the player, I rename, duplicate, show in Finder and delete profiles (optionally keeping saves).
@@ -315,6 +315,18 @@ smoke test, and drafts a release with the recipe JSON for me to publish after pl
 Acceptance:
 - [unit] The recipe JSON lists every commit, patch hash and tool SHA-256; nothing ROM-derived.
 - [manual] I play the new build to a save room before marking it tested.
+Status: todo
+
+### S-047 RetroArch shaders
+As the player, I pick a RetroArch shader (CRT, LCD grid, xBRZ) for the game in Settings › Display.
+Screens: settings-display
+Depends: S-010
+Notes:
+- gbarecomp has no shader loader: it draws with SDL's renderer (Metal on this Mac). Its HD path already
+  runs GLSL on SDL's OpenGL renderer, so a patch could add a .glslp pass there, as snesrecomp's glsl_shader.c does.
+- The shader files would download from libretro/glsl-shaders at a pinned commit (SM Launcher Plus S-014).
+Acceptance:
+- [self] A chosen shader loads in the game; a broken one falls back to the plain picture with a log line.
 Status: todo
 
 ## Later

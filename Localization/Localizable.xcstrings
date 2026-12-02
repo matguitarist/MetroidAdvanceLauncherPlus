@@ -4540,6 +4540,476 @@
           }
         }
       }
+    },
+    "Aim diagonally": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viser en diagonale"
+          }
+        }
+      }
+    },
+    "Also a shortcut: %@.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aussi un raccourci : %@."
+          }
+        }
+      }
+    },
+    "Bigger window": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agrandir la fenêtre"
+          }
+        }
+      }
+    },
+    "Build %@ first. Its settings appear here once it's installed.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compilez d’abord %@. Ses réglages apparaîtront ici une fois le jeu installé."
+          }
+        }
+      }
+    },
+    "Classic emulator look": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rendu classique des émulateurs"
+          }
+        }
+      }
+    },
+    "Clear Shortcut": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effacer le raccourci"
+          }
+        }
+      }
+    },
+    "Click a key, then press the new one. The keyboard and a controller work at the same time.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cliquez sur une touche, puis appuyez sur la nouvelle. Le clavier et une manette fonctionnent en même temps."
+          }
+        }
+      }
+    },
+    "Enhanced sound": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son amélioré"
+          }
+        }
+      }
+    },
+    "Every pixel the same size, with a border around the picture.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous les pixels ont la même taille, avec une bordure autour de l’image."
+          }
+        }
+      }
+    },
+    "Fast-forward (hold)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avance rapide (maintenir)"
+          }
+        }
+      }
+    },
+    "Full screen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plein écran"
+          }
+        }
+      }
+    },
+    "Game Boy Advance SP, backlight": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Game Boy Advance SP, rétroéclairé"
+          }
+        }
+      }
+    },
+    "Game Boy Advance SP, front light": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Game Boy Advance SP, éclairage frontal"
+          }
+        }
+      }
+    },
+    "Game Boy Advance, unlit": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Game Boy Advance, sans éclairage"
+          }
+        }
+      }
+    },
+    "How the 240 × 160 picture is enlarged": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comment l’image de 240 × 160 est agrandie"
+          }
+        }
+      }
+    },
+    "In a window": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans une fenêtre"
+          }
+        }
+      }
+    },
+    "Missiles": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Missiles"
+          }
+        }
+      }
+    },
+    "Mixes the music at a higher quality than the Game Boy Advance could.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mixe la musique avec une meilleure qualité que la Game Boy Advance."
+          }
+        }
+      }
+    },
+    "Original game colours": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couleurs d’origine du jeu"
+          }
+        }
+      }
+    },
+    "Pause and map": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pause et carte"
+          }
+        }
+      }
+    },
+    "Pixel-perfect": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pixels nets"
+          }
+        }
+      }
+    },
+    "Press a key with Control, Option or Shift if you like. Right-click a shortcut to clear it.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appuyez sur une touche, avec Contrôle, Option ou Maj si vous voulez. Cliquez sur un raccourci avec le bouton droit pour l’effacer."
+          }
+        }
+      }
+    },
+    "Restore Default Shortcut": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rétablir le raccourci par défaut"
+          }
+        }
+      }
+    },
+    "Scaling": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agrandissement"
+          }
+        }
+      }
+    },
+    "Scanlines show when the picture is at least twice its size.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les lignes de balayage s’affichent quand l’image fait au moins deux fois sa taille."
+          }
+        }
+      }
+    },
+    "Screen colours": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couleurs de l’écran"
+          }
+        }
+      }
+    },
+    "Shortcuts While Playing": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raccourcis en jeu"
+          }
+        }
+      }
+    },
+    "Show": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mode"
+          }
+        }
+      }
+    },
+    "Show frame rate": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher les images par seconde"
+          }
+        }
+      }
+    },
+    "Show the colours as a real Game Boy Advance screen did": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher les couleurs comme un vrai écran de Game Boy Advance"
+          }
+        }
+      }
+    },
+    "Smaller window": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réduire la fenêtre"
+          }
+        }
+      }
+    },
+    "Smooth": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lisse"
+          }
+        }
+      }
+    },
+    "Volume down": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baisser le volume"
+          }
+        }
+      }
+    },
+    "Volume up": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monter le volume"
+          }
+        }
+      }
+    },
+    "While you play, Option-Return switches between a window and full screen.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En jeu, Option-Retour passe d’une fenêtre au plein écran."
+          }
+        }
+      }
+    },
+    "Whole multiples only": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Multiples entiers seulement"
+          }
+        }
+      }
+    },
+    "Window size": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taille de la fenêtre"
+          }
+        }
+      }
+    },
+    "A newer build is ready: %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une version plus récente est prête : %@"
+          }
+        }
+      }
+    },
+    "Build the game again into this profile": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compiler le jeu de nouveau dans ce profil"
+          }
+        }
+      }
+    },
+    "Choose the ROM first": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez d’abord la ROM"
+          }
+        }
+      }
+    },
+    "Click a key, then press the new one. The keyboard and a controller work at the same time, and the left stick moves like the d-pad.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cliquez sur une touche, puis appuyez sur la nouvelle. Le clavier et une manette fonctionnent en même temps, et le stick gauche se déplace comme la croix directionnelle."
+          }
+        }
+      }
+    },
+    "Click a key, then press the new one. The keyboard and a controller work at the same time. To change the controller's buttons, build the game again from its page: builds before 2026.12.02.2 have them fixed.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cliquez sur une touche, puis appuyez sur la nouvelle. Le clavier et une manette fonctionnent en même temps. Pour changer les boutons de la manette, compilez le jeu de nouveau depuis sa page : avant la version 2026.12.02.2, ils sont fixes."
+          }
+        }
+      }
+    },
+    "Controller button for %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bouton de manette pour %@"
+          }
+        }
+      }
+    },
+    "Rebuild": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recompiler"
+          }
+        }
+      }
+    },
+    "The saves couldn't be backed up, so nothing was rebuilt. %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les sauvegardes n’ont pas pu être copiées, donc rien n’a été recompilé. %@"
+          }
+        }
+      }
+    },
+    "before rebuild": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "avant recompilation"
+          }
+        }
+      }
+    },
+    "Adds controller buttons to Settings › Controls. Saves and settings stay.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoute les boutons de la manette dans Réglages › Commandes. Sauvegardes et réglages sont conservés."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

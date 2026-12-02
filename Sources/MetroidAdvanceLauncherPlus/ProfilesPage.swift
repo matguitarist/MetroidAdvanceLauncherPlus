@@ -187,6 +187,8 @@ struct ProfileActions: View {
         Button("Duplicate") { model.startDuplicate(profile) }
             .disabled(busy || model.duplicating)
         Button("Show in Finder") { model.reveal(profile) }
+        Button("Rebuild") { model.selection = profile.uuid; model.sidebar = SidebarItem(profile.game); model.startInstall(rebuilding: profile) }
+            .disabled(busy || model.isPlaying || model.rom(for: profile.game) == nil)
         Divider()
         Button("Back Up Saves") { model.startBackup(profile) }
             .disabled(model.backingUp)

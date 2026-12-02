@@ -51,4 +51,35 @@ import Testing
         }
         #expect(!FileManager.default.fileExists(atPath: profile.path))
     }
+
+    @Test func updateKeepsSavesAndSettings() throws {
+        let fm = FileManager.default
+        let root = fm.temporaryDirectory.appending(path: "ProfileUpdate-\(UUID())", directoryHint: .isDirectory)
+        defer { try? fm.removeItem(at: root) }
+        let build = root.appending(path: "build", directoryHint: .isDirectory)
+        try fm.createDirectory(at: build.appending(path: "assets"), withIntermediateDirectories: true)
+        try Data("new".utf8).write(to: build.appending(path: "Game"))
+        try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: build.appending(path: "Game").path)
+        try Data("newlib".utf8).write(to: build.appending(path: "libSDL2-2.0.0.dylib"))
+        try Data("newasset".utf8).write(to: build.appending(path: "assets/a.bin"))
+        let profile = root.appending(path: "profile", directoryHint: .isDirectory)
+        let game = profile.appending(path: "game", directoryHint: .isDirectory)
+        try fm.createDirectory(at: game.appending(path: "saves"), withIntermediateDirectories: true)
+        try fm.createDirectory(at: game.appending(path: "assets"), withIntermediateDirectories: true)
+        try Data("old".utf8).write(to: game.appending(path: "Game"))
+        try Data("oldasset".utf8).write(to: game.appending(path: "assets/old.bin"))
+        try Data("save".utf8).write(to: game.appending(path: "saves/game.sav"))
+        try Data("[Launcher]\nscale = 2\n".utf8).write(to: game.appending(path: "config.ini"))
+        try Data("[mapping]\na = b\n".utf8).write(to: game.appending(path: "input.ini"))
+
+        try ProfileBuilder.update(build: build, executable: "Game", profile: profile,
+                                  info: .init(game: .fusion, version: "2026.12.02.2", romSHA1: "x"))
+        #expect(try String(contentsOf: game.appending(path: "Game"), encoding: .utf8) == "new")
+        #expect(fm.fileExists(atPath: game.appending(path: "assets/a.bin").path))
+        #expect(!fm.fileExists(atPath: game.appending(path: "assets/old.bin").path))
+        #expect(try String(contentsOf: game.appending(path: "saves/game.sav"), encoding: .utf8) == "save")
+        #expect(fm.fileExists(atPath: game.appending(path: "config.ini").path) && fm.fileExists(atPath: game.appending(path: "input.ini").path))
+        #expect(ProfileBuilder.Info.read(from: profile)?.version == "2026.12.02.2")
+        #expect(!fm.fileExists(atPath: profile.appending(path: "game.old").path) && !fm.fileExists(atPath: profile.appending(path: "game.partial").path))
+    }
 }

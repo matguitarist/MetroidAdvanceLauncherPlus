@@ -73,6 +73,7 @@ extension SelfTest {
                   issue.hasPrefix("https://github.com/matguitarist/MetroidAdvanceLauncherPlus/issues/new?body=") && issue.contains("macOS"), issue)
 
             await checkArtAndImport(model: model)
+            await checkGameSettings(model: model)
             await checkManageProfiles(model: model)
             await checkSaveBackups(model: model)
             await checkDataFolderMove(model: model)
@@ -99,7 +100,10 @@ extension SelfTest {
         let before = Self.dataFiles()
         await model.choose(URL(fileURLWithPath: real))
         check("\(game.name)'s ROM is accepted and opens its page", model.activeGame == game && model.welcome == .ready, "\(model.activeGame) \(model.welcome)")
-        check("\(game.name)'s ROM is kept with its bookmark", model.rom(for: game)?.bookmark != nil && model.rom(for: game)?.url.path == real)
+        let kept = model.rom(for: game)
+        check("\(game.name)'s ROM is kept with its bookmark",
+              kept?.bookmark != nil && kept?.url.resolvingSymlinksInPath().path == URL(fileURLWithPath: real).resolvingSymlinksInPath().path,
+              "\(kept?.bookmark == nil ? "no bookmark" : "bookmark") \(kept?.url.path ?? "none") vs \(real)")
         let again = AppModel(container: model.container)
         check("\(game.name)'s ROM is still chosen after a restart", again.welcomeStates[game] == .ready && again.rom(for: game)?.path == real)
         check("\(game.name)'s ROM is never copied", Self.dataFiles() == before)
@@ -134,9 +138,31 @@ extension SelfTest {
             check("the ROM's temporary copy and link are gone", Self.files(in: DataFolder.runROM).isEmpty
                   && !FileManager.default.fileExists(atPath: work.appending(path: "source/\(game.fileName)").path), "\(Self.files(in: DataFolder.runROM))")
             await checkPlay(model)
+            if game == .zeroMission { await checkRebuild(profile, model: model) }
         }
         model.cancelInstall()  // a failed build keeps its page open until Cancel
         check("closing the build page clears it", model.install == nil)
+    }
+
+    /// S-031: a profile from an older recipe is rebuilt in place, keeping its saves and settings,
+    /// with a backup of the saves first.
+    private static func checkRebuild(_ profile: Profile, model: AppModel) async {
+        profile.gameVersion = "2026.12.02"
+        try? model.context.save()
+        let save = (try? Data(contentsOf: profile.saveFile)) ?? Data()
+        var display = DisplaySettings.read(game: profile.gameFolder)
+        display.scale = 2
+        try? display.write(game: profile.gameFolder)
+        let count = ((try? model.context.fetch(FetchDescriptor<Profile>())) ?? []).count
+        model.startInstall(rebuilding: profile)
+        await Self.waitForInstall(model)
+        check("Rebuild updates the profile to the current recipe", profile.gameVersion == profile.game.recipe.version
+              && ProfileBuilder.Info.read(from: profile.folder)?.version == profile.game.recipe.version, model.install?.failure ?? profile.gameVersion)
+        check("Rebuild keeps the profile's saves and settings, and adds no profile",
+              (try? Data(contentsOf: profile.saveFile)) == save && DisplaySettings.read(game: profile.gameFolder).scale == 2
+              && ((try? model.context.fetch(FetchDescriptor<Profile>())) ?? []).count == count)
+        check("Rebuild backs up the saves first",
+              SaveBackup.list(in: DataFolder.backups(for: profile.uuid)).contains { $0.name.contains(String(localized: "before rebuild")) })
     }
 
     /// S-005 and S-007: Play runs the built game headless, Stop records the time; a failing run shows the banner and a report.
@@ -232,6 +258,43 @@ extension SelfTest {
         model.dataMoveError = nil
     }
 
+
+    /// S-010 to S-012: what the Settings tabs save reaches the game's command line and files.
+    private static func checkGameSettings(model: AppModel) async {
+        let profile = Profile(name: "Settings", gameVersion: "2026.12.02", game: .zeroMission)
+        model.context.insert(profile)
+        try? model.context.save()
+        defer {
+            try? FileManager.default.removeItem(at: profile.folder)
+            model.context.delete(profile)
+            try? model.context.save()
+        }
+        try? FileManager.default.createDirectory(at: profile.gameFolder, withIntermediateDirectories: true)
+        var display = DisplaySettings()
+        display.scale = 2
+        display.screen = .frontlit
+        display.window = .fullscreen
+        var sound = SoundSettings()
+        sound.volume = 40
+        var controls = ControlSettings()
+        controls.keys[.a] = "Space"
+        controls.hotkeys[.turbo] = "Ctrl+T"
+        do {
+            try display.write(game: profile.gameFolder)
+            try sound.write(game: profile.gameFolder)
+            try controls.write(game: profile.gameFolder)
+        } catch {
+            check("the settings are saved in the profile", false, error.localizedDescription)
+            return
+        }
+        let arguments = GameLaunch.settingsArguments(game: profile.gameFolder)
+        check("display and sound settings reach the game's command line",
+              arguments.contains("--fullscreen=1") && arguments.contains("frontlit") && arguments.contains("40")
+              && arguments[arguments.firstIndex(of: "--scale")! + 1] == "2", arguments.joined(separator: " "))
+        let keybinds = (try? String(contentsOf: GameSettingsFiles.keybinds(game: profile.gameFolder), encoding: .utf8)) ?? ""
+        check("keys and shortcuts are written where the game reads them",
+              keybinds.contains("a      = Space") && ControlSettings.read(game: profile.gameFolder) == controls, keybinds)
+    }
 
     /// S-043: art is found in the media folder and read in place; S-044: an emulator save is offered and imported.
     private static func checkArtAndImport(model: AppModel) async {

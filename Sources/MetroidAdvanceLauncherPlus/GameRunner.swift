@@ -64,7 +64,8 @@ final class GameRunner {
         try? fm.createDirectory(at: profile.saveFile.deletingLastPathComponent(), withIntermediateDirectories: true)
         do {
             process = try Shell.start(profile.executable.path,
-                                      GameLaunch.arguments(rom: rom.url, save: profile.saveFile, extra: extraArguments),
+                                      GameLaunch.arguments(rom: rom.url, save: profile.saveFile,
+                                                           extra: GameLaunch.settingsArguments(game: profile.gameFolder) + extraArguments),
                                       options: options) { output in
                 // A signal is reported by its number, as before (15 when stopped), not as 128 + the signal.
                 let status = output.signal ?? output.status

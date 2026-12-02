@@ -127,6 +127,49 @@ struct PlayPage: View {
     }
 }
 
+/// Centred in the window, and scrolls when the window is too short for it, so the page never spills
+/// under the title bar (which also blanked the sidebar).
+struct ScrollsWhenTall: ViewModifier {
+    func body(content: Content) -> some View {
+        GeometryReader { proxy in
+            ScrollView {
+                content.frame(maxWidth: .infinity, minHeight: proxy.size.height)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+    }
+}
+
+/// S-031: this profile was built from an older recipe. Rebuild keeps its saves and settings.
+struct RebuildBanner: View {
+    @Environment(AppModel.self) private var model
+    let profile: Profile
+
+    var body: some View {
+        HStack(spacing: Space.md) {
+            Image(systemName: "arrow.triangle.2.circlepath")
+                .font(.title2)
+                .foregroundStyle(Palette.accentText)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: Space.xs) {
+                Text("A newer build is ready: \(profile.game.recipe.version)")
+                    .font(.headline)
+                Text("Adds controller buttons to Settings › Controls. Saves and settings stay.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: Space.lg)
+            Button("Rebuild") { model.startInstall(rebuilding: profile) }
+                .disabled(model.rom(for: profile.game) == nil)
+                .help(model.rom(for: profile.game) == nil ? String(localized: "Choose the ROM first") : String(localized: "Build the game again into this profile"))
+        }
+        .padding(Space.lg)
+        .frame(maxWidth: 560)
+        .cardBackground(Radius.banner)
+    }
+}
+
 /// A built profile: name, recipe, last played, and Play (S-005).
 struct ProfileSummary: View {
     @Environment(AppModel.self) private var model
@@ -153,6 +196,9 @@ struct ProfileSummary: View {
                 }
                 Text("\(profile.game.port), built \(profile.gameVersion)")
                     .foregroundStyle(.secondary)
+            }
+            if profile.gameVersion != profile.game.recipe.version, !model.isPlaying, model.install == nil {
+                RebuildBanner(profile: profile)
             }
             playControls
             VStack(spacing: Space.sm) {
@@ -181,7 +227,7 @@ struct ProfileSummary: View {
             }
         }
         .padding(Space.section)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .modifier(ScrollsWhenTall())
         .confirmationDialog("Stop the game?", isPresented: $model.confirmStop) {
             Button("Stop", role: .destructive) { model.stopGame() }
             Button("Keep Playing", role: .cancel) {}
@@ -323,7 +369,7 @@ enum SeedData {
             try? model.context.save()
         }
         if !model.profiles.contains(where: { $0.game == .fusion }) {
-            let profile = Profile(name: "Metroid Fusion", gameVersion: "2026.12.02")
+            let profile = Profile(name: "Metroid Fusion", gameVersion: "2026.12.02.2")
             profile.installedAt = Date(timeIntervalSince1970: 1_795_100_000)
             profile.lastPlayedAt = Date.now.addingTimeInterval(-2 * 3600)
             profile.playTime = 8040
@@ -331,7 +377,7 @@ enum SeedData {
             try? model.context.save()
         }
         if model.profiles.count == 2 {
-            let practice = Profile(name: "Practice", gameVersion: "2026.12.02")
+            let practice = Profile(name: "Practice", gameVersion: "2026.12.02.2")
             practice.installedAt = Date(timeIntervalSince1970: 1_794_500_000)
             practice.lastPlayedAt = Date.now.addingTimeInterval(-5 * 86400)
             practice.playTime = 1260

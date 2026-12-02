@@ -29,7 +29,7 @@ import Testing
         #expect(zero.romInSource && !fusion.romInSource)
         #expect(zero.generatorArguments == ["--config", "game.toml"] && fusion.generatorArguments.contains("symbols/AMTE_symbols.toml"))
         #expect(zero.folderName != fusion.folderName && zero.librariesKey == fusion.librariesKey)
-        #expect(zero.patches.map(\.name) == ["gbarecomp-scoped-frame-yield", "no-bios"])
+        #expect(zero.patches.map(\.name) == ["gbarecomp-scoped-frame-yield", "no-bios", "controller-mapping"])
         let framework = zero.patches[0].diff, title = zero.patches[1].diff
         #expect(framework.hasPrefix("diff --git a/gbarecomp/") && framework.contains("DeferHeadlessFrameYield") && framework.hasSuffix("\n"))
         #expect(title.contains("hle = true") && title.contains("skip_intro = true") && title.contains("--bios-hle") && title.hasSuffix("\n"))
@@ -125,7 +125,9 @@ import Testing
         defer { try? FileManager.default.removeItem(at: folder) }
         try Data((Self.titleCMakeLists + "\n").utf8).write(to: folder.appending(path: "CMakeLists.txt"))
         _ = try Shell.runSync("/usr/bin/git", ["init", "-q"], options: Shell.Options(directory: folder)).check()
-        let builder = GameBuilder(recipe: BuildRecipe.fusion, work: folder.appending(path: "work"),
+        var recipe = BuildRecipe.fusion
+        recipe.patches = recipe.patches.filter { $0.name == "no-bios-check" }
+        let builder = GameBuilder(recipe: recipe, work: folder.appending(path: "work"),
                                   tools: .init(cmake: URL(fileURLWithPath: "/x"), ninja: URL(fileURLWithPath: "/x"), prefix: URL(fileURLWithPath: "/x")))
         // The builder's source folder is <work>/source: point it at the fixture.
         try FileManager.default.createDirectory(at: builder.work, withIntermediateDirectories: true)
@@ -134,5 +136,39 @@ import Testing
         let patched = try String(contentsOf: folder.appending(path: "CMakeLists.txt"), encoding: .utf8)
         #expect(!patched.contains("bios_recompiled.cpp") && patched.contains("generated/cart/dispatch_table.cpp"))
         try await builder.applyPatches(log: { _ in })  // a second time is a no-op, not a failure
+    }
+
+    @Test func theControllerPatchAddsTheTableAndTurnsItOn() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "BuildRecipeTests-\(UUID())", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: folder.appending(path: "gbarecomp"), withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        // gbarecomp's CMakeLists.txt around the place the patch goes, at the pinned commit (lines 610 to 620).
+        let context = """
+        line before
+        endif()
+        if(EMSCRIPTEN AND GBARECOMP_RUNTIME_UI_ROOT)
+            message(FATAL_ERROR "The SDL_Renderer2 runtime UI is unavailable on wasm; use the HTML host controls")
+        endif()
+        if(GBARECOMP_WEB_HOST)
+            target_sources(gbarecomp_runtime PRIVATE src/runtime/host_window_web.cpp)
+            target_compile_definitions(gbarecomp_runtime PUBLIC GBARECOMP_WEB_HOST=1)
+        line after
+
+        """
+        try Data(context.utf8).write(to: folder.appending(path: "gbarecomp/CMakeLists.txt"))
+        _ = try Shell.runSync("/usr/bin/git", ["init", "-q"], options: Shell.Options(directory: folder)).check()
+        var recipe = BuildRecipe.fusion
+        recipe.patches = recipe.patches.filter { $0.name == "controller-mapping" }
+        let builder = GameBuilder(recipe: recipe, work: folder.appending(path: "work"),
+                                  tools: .init(cmake: URL(fileURLWithPath: "/x"), ninja: URL(fileURLWithPath: "/x"), prefix: URL(fileURLWithPath: "/x")))
+        try FileManager.default.createDirectory(at: builder.work, withIntermediateDirectories: true)
+        try FileManager.default.createSymbolicLink(at: builder.source, withDestinationURL: folder)
+        try await builder.applyPatches(log: { _ in })
+        let cmake = try String(contentsOf: folder.appending(path: "gbarecomp/CMakeLists.txt"), encoding: .utf8)
+        #expect(cmake.contains("GBARECOMP_GBA_PAD_BINDS=1"))
+        let table = try String(contentsOf: folder.appending(path: "recomp-ui/src/consoles/gba/gba_pad_binds.h"), encoding: .utf8)
+        #expect(table.contains("kRuiGbaPadSpec") && table.contains("kRuiGbaKeyBits"))
+        #expect(BuildRecipe.hasControllerMapping(version: BuildRecipe.fusion.version))
+        #expect(!BuildRecipe.hasControllerMapping(version: "2026.12.02"))
     }
 }

@@ -2,6 +2,25 @@
 
 Bugs fixed here, newest first, each with the rule it teaches.
 
+## 2026-12-02 A tall Play page blanked the sidebar
+
+- **Seen:** with the Rebuild banner, the Zero Mission page's snapshot had an empty sidebar and the page
+  ran under the title bar.
+- **Cause:** the page's VStack was taller than the window. It pushed past the safe area, and the split
+  view stopped drawing the sidebar's list.
+- **Fix:** `ScrollsWhenTall` keeps the page centred and scrolls it when the window is too short.
+- **Rule:** any page that can grow (banners, errors) sits in a ScrollView sized to at least the window;
+  snapshot it with its tallest state at the smallest window size.
+- **Other apps:** SM and AM2R Launcher Plus have the same Play page shape with their update banners;
+  check their snapshots at APP_SNAPSHOT_MIN=1 with the banner shown.
+
+## 2026-12-02 The self-test compared the ROM's path as a string
+
+- **Seen:** "ROM is kept with its bookmark" failed on the owner's Mac after passing earlier.
+- **Cause:** the bookmark resolves to the real path, and the home folder's path differed by a symbolic link.
+- **Fix:** both paths are resolved before comparing.
+- **Rule:** compare file URLs with `resolvingSymlinksInPath()` on both sides, never as raw strings.
+
 ## 2026-12-02 Duplicating a Zero Mission profile made a Fusion one
 
 - **Seen:** while adding Zero Mission, reading `AppModel.duplicate`: the copy was built with

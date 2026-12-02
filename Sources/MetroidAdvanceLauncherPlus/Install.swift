@@ -180,8 +180,9 @@ extension ProfileBuilder.Failure {
 
 extension AppModel {
     /// Builds the game from the player's ROM (S-002, S-003), then sets it up as a new profile (S-004).
-    func startInstall() {
-        guard installTask == nil, !isPlaying, let source = rom else { return }
+    /// `target`: rebuild that profile in place (S-031), keeping its saves and settings; nil makes a new profile.
+    func startInstall(rebuilding target: Profile? = nil) {
+        guard installTask == nil, !isPlaying, let source = target.map({ rom(for: $0.game) }) ?? rom else { return }
         let recipe = source.game.recipe
         install = InstallState(game: recipe.game, version: recipe.version)
         log.post(.info, "Building \(recipe.executable), recipe \(recipe.version)", source: "Build")
@@ -202,6 +203,11 @@ extension AppModel {
                     if case .missingTools(let names) = failure { install?.missingTools = names }
                     throw failure
                 }
+                if let target, ProfileFiles.hasSaves(game: target.gameFolder),
+                   await backUpSaves(target, label: String(localized: "before rebuild")) == nil {
+                    install?.failure = String(localized: "The saves couldn't be backed up, so nothing was rebuilt. \(backupError ?? "")")
+                    return
+                }
                 log.post(.info, "Tools: CMake \(recipe.cmake.version), Ninja \(recipe.ninja.version), libraries in \(tools.prefix.path)", source: "Build")
                 let prepared = try await GameLaunch.prepareROM(source.rom, root: DataFolder.runROM)
                 romFile = prepared
@@ -214,6 +220,24 @@ extension AppModel {
                     line: { line in Task { @MainActor in log.post(.debug, line, source: "Build") } }))
                 try Task.checkCancellation()
                 install?.step = .setUp
+                if let target {
+                    let info = ProfileBuilder.Info(game: recipe.game, version: recipe.version, romSHA1: source.sha1)
+                    let folder = target.folder
+                    _ = try await Task.detached(priority: .userInitiated) {
+                        try ProfileBuilder.update(build: built, executable: recipe.executable, profile: folder, info: info)
+                    }.value
+                    builder.cleanUp()
+                    target.gameVersion = recipe.version
+                    try? context.save()
+                    self.log.post(.info, "Rebuilt \(target.name) with recipe \(recipe.version); saves and settings kept", source: "Build")
+                    selection = target.uuid
+                    forceWelcome = false
+                    install?.finishedName = target.name
+                    try? await Task.sleep(for: .seconds(1))
+                    install = nil
+                    sidebar = SidebarItem(recipe.game)
+                    return
+                }
                 let uuid = UUID()
                 let folder = DataFolder.profiles.appending(path: uuid.uuidString, directoryHint: .isDirectory)
                 let info = ProfileBuilder.Info(game: recipe.game, version: recipe.version, romSHA1: source.sha1)
