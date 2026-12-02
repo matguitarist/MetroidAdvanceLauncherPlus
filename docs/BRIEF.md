@@ -55,7 +55,7 @@ AM2R Launcher Plus for the build-on-the-Mac step (it patches the game locally).
 Research: `docs/research/recomp.md`.
 
 ## Look
-Native Mac app with its own accent: Fusion Suit teal (~#2FB8A6), dark first. Play page has a large
+Native Mac app with its own accent: Fusion blue (#1257B8, the icon's background), dark first. Play page has a large
 header with our own art (no Nintendo art). English and French. _Decided by the agent._
 
 ## Not in version one

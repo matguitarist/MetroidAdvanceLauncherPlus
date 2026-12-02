@@ -59,8 +59,8 @@ final class ThemeStore {
     /// only while the Mac's accent is Multicolor (System Settings >
     /// Appearance). Any other Mac accent wins. Example:
     /// Theme(id: "brand", name: "Brand", shades: .init(light: 0x8EEBC4, base: 0x2BC48A, deep: 0x0F7A55), darkText: true)
-    /// Fusion Suit teal (docs/BRIEF.md).
-    static let brand: Theme? = Theme(id: "brand", name: "Fusion Suit", shades: .init(light: 0x8FE3D6, base: 0x2FB8A6, deep: 0x157A6D), darkText: true)
+    /// Fusion blue, the icon's background (docs/BRIEF.md).
+    static let brand: Theme? = Theme(id: "brand", name: "Fusion Blue", shades: .init(light: 0x8AB8F2, base: 0x1257B8, deep: 0x0E4A9E))
 
     var themeID: String {
         didSet { UserDefaults.standard.set(themeID, forKey: "appearance.accent") }
