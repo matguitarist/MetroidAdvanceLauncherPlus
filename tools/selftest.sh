@@ -3,8 +3,8 @@
 # Set FUSION_ROM_PATH to your own ROM (.gba, .zip or .7z) to check it too; it is read in place.
 # With APP_SELFTEST_BUILD=1 as well, the game is built from it (a minute or two) and played headless.
 set -u
-rm -rf ~/Library/Saved\ Application\ State/com.mathieu.fusionlauncherplus.savedState
-store=/tmp/FusionLauncherPlus-self.store
+rm -rf ~/Library/Saved\ Application\ State/com.mathieu.metroidadvancelauncherplus.savedState
+store=/tmp/MetroidAdvanceLauncherPlus-self.store
 rm -f $store $store-shm $store-wal ${store:r}.log
 rm -rf ${store:r}-data ${store:r}-data-build
-APP_STORE=$store ~/Applications/FusionLauncherPlus.app/Contents/MacOS/FusionLauncherPlus --selftest
+APP_STORE=$store ~/Applications/MetroidAdvanceLauncherPlus.app/Contents/MacOS/MetroidAdvanceLauncherPlus --selftest

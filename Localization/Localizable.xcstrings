@@ -2461,52 +2461,52 @@
         }
       }
     },
-    "Fusion Launcher Plus": {
+    "Metroid Advance Launcher Plus": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fusion Launcher Plus"
+            "value": "Metroid Advance Launcher Plus"
           }
         }
       }
     },
-    "Fusion Launcher Plus couldn't set up the game. %@": {
+    "Metroid Advance Launcher Plus couldn't set up the game. %@": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fusion Launcher Plus n’a pas pu préparer le jeu. %@"
+            "value": "Metroid Advance Launcher Plus n’a pas pu préparer le jeu. %@"
           }
         }
       }
     },
-    "Fusion Launcher Plus looks for a new version of the game on GitHub once a day and says so on the Play page.": {
+    "Metroid Advance Launcher Plus looks for a new version of the game on GitHub once a day and says so on the Play page.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fusion Launcher Plus cherche une nouvelle version du jeu sur GitHub une fois par jour et l’indique dans la page Jouer."
+            "value": "Metroid Advance Launcher Plus cherche une nouvelle version du jeu sur GitHub une fois par jour et l’indique dans la page Jouer."
           }
         }
       }
     },
-    "Fusion Launcher Plus looks for a new version of the game on GitHub once a day. Updating keeps your saves, settings and mods.": {
+    "Metroid Advance Launcher Plus looks for a new version of the game on GitHub once a day. Updating keeps your saves, settings and mods.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fusion Launcher Plus cherche une nouvelle version du jeu sur GitHub une fois par jour. La mise à jour conserve vos sauvegardes, réglages et mods."
+            "value": "Metroid Advance Launcher Plus cherche une nouvelle version du jeu sur GitHub une fois par jour. La mise à jour conserve vos sauvegardes, réglages et mods."
           }
         }
       }
     },
-    "Fusion Launcher Plus ships no game files. Your ROM stays where it is.": {
+    "Metroid Advance Launcher Plus ships no game files. Your ROM stays where it is.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fusion Launcher Plus n’inclut aucun fichier du jeu. Votre ROM reste là où elle se trouve."
+            "value": "Metroid Advance Launcher Plus n’inclut aucun fichier du jeu. Votre ROM reste là où elle se trouve."
           }
         }
       }
@@ -2821,12 +2821,12 @@
         }
       }
     },
-    "The disk with the data folder isn't connected. Connect it, then reopen Fusion Launcher Plus.": {
+    "The disk with the data folder isn't connected. Connect it, then reopen Metroid Advance Launcher Plus.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le disque qui contient le dossier de données n’est pas branché. Branchez-le, puis rouvrez Fusion Launcher Plus."
+            "value": "Le disque qui contient le dossier de données n’est pas branché. Branchez-le, puis rouvrez Metroid Advance Launcher Plus."
           }
         }
       }
@@ -3011,12 +3011,12 @@
         }
       }
     },
-    "This ROM has been patched. Use an unmodified copy; mods are added in Fusion Launcher Plus.": {
+    "This ROM has been patched. Use an unmodified copy; mods are added in Metroid Advance Launcher Plus.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cette ROM a été modifiée. Utilisez une copie intacte ; les mods s’ajoutent dans Fusion Launcher Plus."
+            "value": "Cette ROM a été modifiée. Utilisez une copie intacte ; les mods s’ajoutent dans Metroid Advance Launcher Plus."
           }
         }
       }
@@ -3571,12 +3571,12 @@
         }
       }
     },
-    "What Fusion Launcher Plus does is written here: downloads, installs, and each time the game starts or stops.": {
+    "What Metroid Advance Launcher Plus does is written here: downloads, installs, and each time the game starts or stops.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce que fait Fusion Launcher Plus est noté ici : téléchargements, installations, et chaque démarrage ou arrêt du jeu."
+            "value": "Ce que fait Metroid Advance Launcher Plus est noté ici : téléchargements, installations, et chaque démarrage ou arrêt du jeu."
           }
         }
       }
@@ -3911,32 +3911,32 @@
         }
       }
     },
-    "Fusion Launcher Plus builds MetroidFusionRecomp, a native port of Metroid Fusion, on this Mac from your own ROM.": {
+    "Metroid Advance Launcher Plus builds MetroidFusionRecomp, a native port of Metroid Fusion, on this Mac from your own ROM.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fusion Launcher Plus compile MetroidFusionRecomp, un portage natif de Metroid Fusion, sur ce Mac à partir de votre propre ROM."
+            "value": "Metroid Advance Launcher Plus compile MetroidFusionRecomp, un portage natif de Metroid Fusion, sur ce Mac à partir de votre propre ROM."
           }
         }
       }
     },
-    "Fusion Launcher Plus couldn't apply its change “%@” to the sources.": {
+    "Metroid Advance Launcher Plus couldn't apply its change “%@” to the sources.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fusion Launcher Plus n’a pas pu appliquer sa modification « %@ » aux sources."
+            "value": "Metroid Advance Launcher Plus n’a pas pu appliquer sa modification « %@ » aux sources."
           }
         }
       }
     },
-    "Fusion Launcher Plus ships no game files. It builds MetroidFusionRecomp on this Mac from your own ROM, which stays where it is. Unofficial: not affiliated with Nintendo or the game's authors.": {
+    "Metroid Advance Launcher Plus ships no game files. It builds MetroidFusionRecomp on this Mac from your own ROM, which stays where it is. Unofficial: not affiliated with Nintendo or the game's authors.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fusion Launcher Plus ne contient aucun fichier du jeu. Il compile MetroidFusionRecomp sur ce Mac à partir de votre propre ROM, qui reste où elle est. Non officiel : sans lien avec Nintendo ni avec les auteurs du jeu."
+            "value": "Metroid Advance Launcher Plus ne contient aucun fichier du jeu. Il compile MetroidFusionRecomp sur ce Mac à partir de votre propre ROM, qui reste où elle est. Non officiel : sans lien avec Nintendo ni avec les auteurs du jeu."
           }
         }
       }
@@ -4131,12 +4131,12 @@
         }
       }
     },
-    "This ROM isn't the supported version. Fusion Launcher Plus needs Metroid Fusion (USA).": {
+    "This ROM isn't the supported version. Metroid Advance Launcher Plus needs Metroid Fusion (USA).": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cette ROM n’est pas la version prise en charge. Fusion Launcher Plus a besoin de Metroid Fusion (USA)."
+            "value": "Cette ROM n’est pas la version prise en charge. Metroid Advance Launcher Plus a besoin de Metroid Fusion (USA)."
           }
         }
       }
@@ -4231,12 +4231,12 @@
         }
       }
     },
-    "What Fusion Launcher Plus does is written here: builds, and each time the game starts or stops.": {
+    "What Metroid Advance Launcher Plus does is written here: builds, and each time the game starts or stops.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce que fait Fusion Launcher Plus est écrit ici : les compilations, et chaque démarrage ou arrêt du jeu."
+            "value": "Ce que fait Metroid Advance Launcher Plus est écrit ici : les compilations, et chaque démarrage ou arrêt du jeu."
           }
         }
       }
@@ -4251,22 +4251,22 @@
         }
       }
     },
-    "GitHub didn't answer. Check your connection. If a firewall such as LuLu or Little Snitch asks, allow Fusion Launcher Plus, then try again.": {
+    "GitHub didn't answer. Check your connection. If a firewall such as LuLu or Little Snitch asks, allow Metroid Advance Launcher Plus, then try again.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "GitHub n’a pas répondu. Vérifiez votre connexion. Si un pare-feu comme LuLu ou Little Snitch le demande, autorisez Fusion Launcher Plus, puis réessayez."
+            "value": "GitHub n’a pas répondu. Vérifiez votre connexion. Si un pare-feu comme LuLu ou Little Snitch le demande, autorisez Metroid Advance Launcher Plus, puis réessayez."
           }
         }
       }
     },
-    "Fusion Launcher Plus needs Apple's Command Line Tools to build the game.": {
+    "Metroid Advance Launcher Plus needs Apple's Command Line Tools to build the game.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fusion Launcher Plus a besoin des Command Line Tools d’Apple pour compiler le jeu."
+            "value": "Metroid Advance Launcher Plus a besoin des Command Line Tools d’Apple pour compiler le jeu."
           }
         }
       }

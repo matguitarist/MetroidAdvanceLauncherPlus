@@ -1,0 +1,74 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 7112778..53023ac 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -48,8 +48,7 @@ if(RECOMP_UI_ROOT AND EXISTS "${RECOMP_UI_ROOT}/recomp_ui.cmake")
+     target_link_libraries(launcher_contract PRIVATE game_launcher_ui gbarecomp_gba)
+ endif()
+ 
+-if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/generated/cart/dispatch_table.cpp" OR
+-   NOT EXISTS "${GBARECOMP_GENERATED_BIOS_DIR}/bios_recompiled.cpp")
++if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/generated/cart/dispatch_table.cpp")
+     message(FATAL_ERROR "Generate cartridge and BIOS source with tools/regen.ps1 first")
+ endif()
+ 
+diff --git a/game.toml b/game.toml
+index 7539ee4..11d1738 100644
+--- a/game.toml
++++ b/game.toml
+@@ -20,8 +20,8 @@ sha1 = "5de8536afe1f0078ee6fe1089f890e8c7aa0a6e8"
+ 
+ [bios]
+ sha1 = "300c20df6731a33952ded8c436f7f186d25d3492"
+-hle = false
+-skip_intro = false
++hle = true
++skip_intro = true
+ 
+ [save]
+ # Let the shared runtime detect the chip from the verified cartridge.
+diff --git a/src/game_launcher_boot.cpp b/src/game_launcher_boot.cpp
+index 9ccadc1..d55bf19 100644
+--- a/src/game_launcher_boot.cpp
++++ b/src/game_launcher_boot.cpp
+@@ -10,22 +10,24 @@ int game_launcher_preboot(std::vector<std::string>& args, const gbarecomp::RunOp
+ // retail BIOS requires exact identity verification.
+ int game_validate_inputs(std::vector<std::string>& args, const gbarecomp::RunOptions& options) {
+     std::string path, rom_path;
++    bool hle = false;
+     for (std::size_t i = 1; i < args.size(); ++i) {
+         if (args[i] == "--help" || args[i] == "-h") return 0;
++        if (args[i] == "--bios-hle") hle = true;
+         if (args[i] == "--bios" && i + 1 < args.size()) path = args[++i];
+         else if (args[i] == "--rom" && i + 1 < args.size()) rom_path = args[++i];
+     }
+-    if (path.empty()) {
++    if (path.empty() && !hle) {
+         path = gbarecomp_seam::read_single_line(
+             (std::filesystem::path(gbarecomp_seam::exe_dir(args)) / "bios.cfg").string());
+     }
+-    if (path.empty()) {
++    if (path.empty() && !hle) {
+         std::fprintf(stderr, "[mzm] Retail BIOS required: select it in the launcher or pass --bios.\n");
+         return 1;
+     }
+     gba::GbaBios bios;
+     std::string error;
+-    if (!bios.load_from_file(path, gba::GbaBios::kExpectedSha1, &error)) {
++    if (!hle && !bios.load_from_file(path, gba::GbaBios::kExpectedSha1, &error)) {
+         std::fprintf(stderr, "[mzm] BIOS identity rejected: %s\n", error.c_str());
+         return 1;
+     }
+@@ -48,8 +50,10 @@ int game_validate_inputs(std::vector<std::string>& args, const gbarecomp::RunOpt
+     // Validate before the runtime can persist an explicit invalid path.
+     args.emplace_back("--rom");
+     args.emplace_back(rom_path);
+-    args.emplace_back("--bios");
+-    args.emplace_back(path);
++    if (!hle) {
++        args.emplace_back("--bios");
++        args.emplace_back(path);
++    }
+     // An explicit CLI/config hash cannot weaken this cartridge's identity gate.
+     args.emplace_back("--rom-sha1");
+     args.emplace_back(options.builtin_rom_sha1);

@@ -5,10 +5,10 @@ set -u
 here=${0:A:h:h}
 tmp=$(mktemp -d)
 # An up-to-date build compiles nothing and emits no strings, so start clean.
-rm -rf "$HOME/Library/Developer/FusionLauncherPlus/l10n-build"
-swift build --package-path "$here" --scratch-path "$HOME/Library/Developer/FusionLauncherPlus/l10n-build" \
+rm -rf "$HOME/Library/Developer/MetroidAdvanceLauncherPlus/l10n-build"
+swift build --package-path "$here" --scratch-path "$HOME/Library/Developer/MetroidAdvanceLauncherPlus/l10n-build" \
   -Xswiftc -emit-localized-strings -Xswiftc -emit-localized-strings-path -Xswiftc "$tmp" >/dev/null 2>&1
-expected=$(ls "$here"/Sources/FusionLauncherPlus/**/*.swift | wc -l)
+expected=$(ls "$here"/Sources/MetroidAdvanceLauncherPlus/**/*.swift | wc -l)
 found=$(ls "$tmp"/*.stringsdata 2>/dev/null | wc -l)
 if (( found < expected )); then echo "L10N FAIL the build emitted $found of $expected string files"; exit 1; fi
 echo '{"sourceLanguage":"en","strings":{},"version":"1.0"}' > "$tmp/Localizable.xcstrings"

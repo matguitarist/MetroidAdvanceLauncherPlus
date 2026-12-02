@@ -1,6 +1,6 @@
 #!/bin/zsh
-# Builds FusionLauncherPlus and installs it to ~/Applications/FusionLauncherPlus.app.
-# Build products live in ~/Library/Developer/FusionLauncherPlus, outside the repo
+# Builds MetroidAdvanceLauncherPlus and installs it to ~/Applications/MetroidAdvanceLauncherPlus.app.
+# Build products live in ~/Library/Developer/MetroidAdvanceLauncherPlus, outside the repo
 # (and outside Dropbox or iCloud, which would try to sync them).
 #
 # Usage: ./build.sh            release build, install
@@ -8,7 +8,7 @@
 #        ./build.sh --open     install, then quit the running copy and open the new one
 set -euo pipefail
 here=${0:A:h}
-name="FusionLauncherPlus"
+name="MetroidAdvanceLauncherPlus"
 scratch="$HOME/Library/Developer/$name/build"
 config=release
 [[ " $* " == *" --debug "* ]] && config=debug

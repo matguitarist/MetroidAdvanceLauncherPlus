@@ -1,13 +1,13 @@
-# Fusion Launcher Plus
+# Metroid Advance Launcher Plus
 
 A native Apple silicon Mac launcher that builds, updates and plays
 [MetroidFusionRecomp](https://github.com/Zaxaerith/MetroidFusionRecomp) (a native port of Metroid Fusion)
 from your own ROM, keeping saves and settings across versions. Built for one player who wants Metroid
 Fusion to just work on a modern Mac, the way SM Launcher Plus does for Super Metroid.
 
-App name in the UI: **Fusion Launcher Plus**, the sibling of AM2R Launcher Plus and SM Launcher Plus.
-Bundle id: `com.mathieu.fusionlauncherplus`. Folder and package: `FusionLauncherPlus`
-(`~/Developer/FusionLauncherPlus`). Owner's choice, 2026-12-02.
+App name in the UI: **Metroid Advance Launcher Plus**, the sibling of AM2R Launcher Plus and SM Launcher Plus.
+Bundle id: `com.mathieu.metroidadvancelauncherplus`. Folder and package: `MetroidAdvanceLauncherPlus`
+(`~/Developer/MetroidAdvanceLauncherPlus`). Owner's choice, 2026-12-02.
 
 ## Replaces
 Cloning MetroidFusionRecomp with its submodules, swapping in a newer gbarecomp, generating the game
@@ -35,7 +35,7 @@ Mac first (Swift 6, SwiftUI, SwiftPM, `new-mac-app`), Apple silicon only. Window
 
 ## Shape
 One window with a sidebar (Play, Settings for the game, Profiles), macOS 26 or later, Liquid Glass.
-Data in `~/Library/Application Support/FusionLauncherPlus`. Needs the internet only to fetch the pinned
+Data in `~/Library/Application Support/MetroidAdvanceLauncherPlus`. Needs the internet only to fetch the pinned
 sources and tools and check for a new recipe. No accounts.
 
 ## How the game gets onto the Mac
@@ -65,6 +65,6 @@ header with our own art (no Nintendo art). English and French. _Decided by the a
 
 ## Constraints
 - Never ship, upload or download the ROM, a BIOS, any Nintendo art, or code generated from the ROM.
-- gbarecomp is PolyForm Noncommercial: Fusion Launcher Plus stays free; credit Zaxaerith, mstan and the
+- gbarecomp is PolyForm Noncommercial: Metroid Advance Launcher Plus stays free; credit Zaxaerith, mstan and the
   metroidret decomp, and link the licenses.
 - Unofficial and independent, not affiliated with Nintendo or the MetroidFusionRecomp authors.

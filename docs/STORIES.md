@@ -1,7 +1,7 @@
-# Fusion Launcher Plus — Stories
+# Metroid Advance Launcher Plus — Stories
 
 Source: `docs/BRIEF.md`, `docs/research/recomp.md`. No reference screenshots; `Screens:` names the
-snapshot pages that show each story. Thimble tasks live in "Fusion Launcher Plus Roadmap"; their notes
+snapshot pages that show each story. Thimble tasks live in "Metroid Advance Launcher Plus Roadmap"; their notes
 start with `Story: S-xxx`. Each story starts from SM Launcher Plus's story of the same job
 (`~/Developer/SMLauncherPlus`); port and rename its code.
 
@@ -25,13 +25,13 @@ Acceptance:
 UX:
 - Flow: first launch -> welcome page with drop zone -> drop or Choose… (⌘O, open panel filtered to .gba, .zip, .7z) -> "Checking your ROM…" -> accepted: checkmark, "Metroid Fusion (USA) found", Build Game button focused. Way back: Choose Another….
 - Surface: the welcome page fills the window until a profile exists; no sheet.
-- States: empty "Play Metroid Fusion natively on this Mac. Drop your ROM here, or choose it."; loading "Checking your ROM…"; error inline: "This ROM isn't the supported version. Fusion Launcher Plus needs Metroid Fusion (USA)." / "This ROM has been patched. Use an unmodified copy."; done: checkmark + file name (middle-truncated, full path in tooltip).
+- States: empty "Play Metroid Fusion natively on this Mac. Drop your ROM here, or choose it."; loading "Checking your ROM…"; error inline: "This ROM isn't the supported version. Metroid Advance Launcher Plus needs Metroid Fusion (USA)." / "This ROM has been patched. Use an unmodified copy."; done: checkmark + file name (middle-truncated, full path in tooltip).
 - Words: "Choose…", "Choose Another…", "Build Game"; note under the zone: "Your ROM stays where it is. Nothing is uploaded."
 - Access: the drop zone is a button ("Choose your ROM"); status changes are announced; the error has an icon and words, not only red.
 Status: todo
 
 ### S-002 Get the build tools
-As the player, before the first build Fusion Launcher Plus checks for Apple's Command Line Tools and
+As the player, before the first build Metroid Advance Launcher Plus checks for Apple's Command Line Tools and
 fetches the rest of what the build needs.
 Screens: tools-needed, build-progress
 Depends: S-001
@@ -43,7 +43,7 @@ Acceptance:
   (DownloadKit) and are kept in `Tools/<name>-<version>/`; SDL2 and FreeType ship inside the app.
 - [unit] A verified tool already in `Tools/` is reused; a mismatch deletes it and says so.
 UX:
-- Flow: Build Game -> tools missing -> "Fusion Launcher Plus needs Apple's Command Line Tools to build the game." Install Command Line Tools -> macOS's installer -> back -> recheck -> build continues.
+- Flow: Build Game -> tools missing -> "Metroid Advance Launcher Plus needs Apple's Command Line Tools to build the game." Install Command Line Tools -> macOS's installer -> back -> recheck -> build continues.
 - Surface: a page in place of the welcome page (a step the player must take), not an alert.
 - States: checking; missing; installing ("Finish the installation in the window macOS opened."); ready.
 - Words: "Install Command Line Tools", "Check Again"; help line: "Free from Apple, about 1 GB, installed once."
@@ -51,7 +51,7 @@ UX:
 Status: done (2026-12-02; SDL2 and FreeType are built from pinned source rather than shipped in the app)
 
 ### S-003 Build the game from my ROM
-As the player, Fusion Launcher Plus fetches the pinned sources, generates the game from my ROM and
+As the player, Metroid Advance Launcher Plus fetches the pinned sources, generates the game from my ROM and
 compiles it, showing each step.
 Screens: build-progress, build-failed
 Depends: S-002
@@ -87,7 +87,7 @@ Acceptance:
 UX:
 - Flow: last build step -> the window switches to the Play page with the new profile selected.
 - Surface: no extra screen; failure stays on the progress page.
-- States: error: "Fusion Launcher Plus couldn't set up the game. <reason>" with Try Again and Show Log.
+- States: error: "Metroid Advance Launcher Plus couldn't set up the game. <reason>" with Try Again and Show Log.
 - Words: profile default name "Metroid Fusion".
 - Access: focus moves to Play.
 Status: todo
@@ -104,7 +104,7 @@ Acceptance:
 - [snap] While running, Play becomes "Playing…" with a Stop button and a running timer.
 - [self] Play time and last played are saved when the game exits.
 UX:
-- Flow: Play page -> Play (Return) -> Fusion Launcher Plus stays open beside the game; button shows "Playing…" -> game exits -> back to Play. Way back: Stop asks "Stop the game? Progress since your last save is lost." (Stop / Keep Playing).
+- Flow: Play page -> Play (Return) -> Metroid Advance Launcher Plus stays open beside the game; button shows "Playing…" -> game exits -> back to Play. Way back: Stop asks "Stop the game? Progress since your last save is lost." (Stop / Keep Playing).
 - Surface: Play page: header art, profile name, recipe version, last played, big Play button.
 - States: running; ROM missing: "Your ROM moved. Choose it again." with Choose….
 - Words: "Play", "Playing…", "Stop".
@@ -126,7 +126,7 @@ UX:
 Status: todo
 
 ### S-007 See why the game stopped
-As the player, when the game quits with an error Fusion Launcher Plus tells me and shows the log.
+As the player, when the game quits with an error Metroid Advance Launcher Plus tells me and shows the log.
 Screens: play-failed, log-sheet
 Depends: S-005
 Acceptance:
@@ -144,7 +144,7 @@ Status: todo
 
 ### S-008 Bundle nothing, credit everything
 As the player, About and the README credit MetroidFusionRecomp, gbarecomp, recomp-ui and the
-metroidret decomp with their licenses, and say Fusion Launcher Plus ships no game files.
+metroidret decomp with their licenses, and say Metroid Advance Launcher Plus ships no game files.
 Screens: settings-general
 Acceptance:
 - [self] About shows the recipe version and its commits, linking to each project and license.
@@ -181,7 +181,7 @@ Acceptance:
 Status: todo
 
 ### S-013 Move the data folder
-As the player, I move Fusion Launcher Plus's data folder to another drive in Settings › General.
+As the player, I move Metroid Advance Launcher Plus's data folder to another drive in Settings › General.
 Screens: settings-general
 Acceptance:
 - [unit] Profiles, sources, tools and downloads are moved; a failed move leaves the old folder intact (FileKit).

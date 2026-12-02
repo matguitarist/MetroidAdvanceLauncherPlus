@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>CFBundleIdentifier</key><string>com.mathieu.fusionlauncherplus</string>
-<key>CFBundleName</key><string>Fusion Launcher Plus</string>
-<key>CFBundleDisplayName</key><string>Fusion Launcher Plus</string>
-<key>CFBundleExecutable</key><string>FusionLauncherPlus</string>
+<key>CFBundleIdentifier</key><string>com.mathieu.metroidadvancelauncherplus</string>
+<key>CFBundleName</key><string>Metroid Advance Launcher Plus</string>
+<key>CFBundleDisplayName</key><string>Metroid Advance Launcher Plus</string>
+<key>CFBundleExecutable</key><string>MetroidAdvanceLauncherPlus</string>
 <key>CFBundleIconFile</key><string>AppIcon</string>
 <key>CFBundleIconName</key><string>AppIcon</string>
 <key>CFBundlePackageType</key><string>APPL</string>
@@ -14,7 +14,7 @@
 <key>LSApplicationCategoryType</key><string>public.app-category.games</string>
 <key>NSHighResolutionCapable</key><true/>
 <key>NSPrincipalClass</key><string>NSApplication</string>
-<key>SUFeedURL</key><string>https://github.com/matguitarist/FusionLauncherPlus/releases/latest/download/appcast.xml</string>
+<key>SUFeedURL</key><string>https://github.com/matguitarist/MetroidAdvanceLauncherPlus/releases/latest/download/appcast.xml</string>
 <key>SUPublicEDKey</key><string>pVS6mVaTCLeo9PydWSxrYV27OGgBxWFTjbg1b8nHbEc=</string>
 <key>SUEnableInstallerLauncherService</key><false/>
 <key>CFBundleDevelopmentRegion</key><string>en</string>

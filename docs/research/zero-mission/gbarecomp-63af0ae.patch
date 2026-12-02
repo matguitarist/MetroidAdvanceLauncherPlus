@@ -1,0 +1,184 @@
+diff --git a/src/recompile/emit_function.cpp b/src/recompile/emit_function.cpp
+index 0b8f787..115e1c0 100644
+--- a/src/recompile/emit_function.cpp
++++ b/src/recompile/emit_function.cpp
+@@ -197,6 +197,10 @@ std::string emit_function_body_str(
+     const std::unordered_set<uint64_t>* mod_function_hook_keys,
+     bool runtime_ram_placement, bool native_regions, bool block_timing) {
+     std::string out;
++    // Enter before resume gotos so both ordinary and interior entries own
++    // a scope; returns and exceptions restore it without guest cycle changes.
++    if (fn.defer_headless_frame_yield)
++        out += "    gbarecomp::DeferHeadlessFrameYield _headless_frame_boundary;\n";
+ 
+     const uint32_t step = (fn.mode == CpuMode::Thumb) ? 2u : 4u;
+     armv4t::CodegenCtx ctx;
+diff --git a/src/recompile/function_finder.h b/src/recompile/function_finder.h
+index 127cb4d..70c67b3 100644
+--- a/src/recompile/function_finder.h
++++ b/src/recompile/function_finder.h
+@@ -102,6 +102,8 @@ struct Function {
+     // Set during alias consolidation to mark this entry for removal from the
+     // function list (it was rolled into its host's alias_entries).
+     bool is_alias = false;
++    // Opt-in compatibility boundary for verified native callback subtrees.
++    bool defer_headless_frame_yield = false;
+ };
+ 
+ // A jump table the finder recognized automatically (no [[jump_table]]
+diff --git a/src/runtime/runtime_bus_bridge.cpp b/src/runtime/runtime_bus_bridge.cpp
+index ea549f9..80c4e9a 100644
+--- a/src/runtime/runtime_bus_bridge.cpp
++++ b/src/runtime/runtime_bus_bridge.cpp
+@@ -124,6 +124,7 @@ template<class Work> static auto profile_device(unsigned phase, Work work) {
+ #define GBA_DEVICE_PHASE(index, expression) (expression)
+ #endif
+ static unsigned long long g_runtime_yielded_vblank_start = 0;
++static unsigned g_headless_frame_yield_defer_depth = 0;
+ static bool g_session_execution = false;
+ static const void* g_session_private_memory_owner = nullptr;
+ static std::uint64_t g_session_private_memory_deadline = 0;
+@@ -1253,6 +1254,7 @@ extern "C" bool runtime_should_yield(void) {
+         return !(e && e[0] == '0' && e[1] == '\0');
+     }();
+     if (yield_on_vblank && g_irq_nest_depth == 0u &&
++        !(g_headless_frame_yield_defer_depth && !g_frame_present_hook) &&
+         g_runtime_vblank_starts != g_runtime_yielded_vblank_start) {
+         const uint32_t mode = g_cpu.cpsr & 0x1Fu;
+         if (mode == 0x10u || mode == 0x1Fu) {
+@@ -1372,6 +1374,12 @@ extern "C" bool runtime_should_yield(void) {
+ }
+ 
+ namespace gbarecomp {
++DeferHeadlessFrameYield::DeferHeadlessFrameYield() {
++    ++g_headless_frame_yield_defer_depth;
++}
++DeferHeadlessFrameYield::~DeferHeadlessFrameYield() {
++    --g_headless_frame_yield_defer_depth;
++}
+ void runtime_capture_timing_context(RuntimeTimingContext& out) {
+     out.cycles = g_runtime_cycles;
+     out.vblank_starts = g_runtime_vblank_starts;
+diff --git a/src/runtime/runtime_bus_bridge.h b/src/runtime/runtime_bus_bridge.h
+index 7b1fb82..7f77a9c 100644
+--- a/src/runtime/runtime_bus_bridge.h
++++ b/src/runtime/runtime_bus_bridge.h
+@@ -54,6 +54,17 @@ void runtime_restore_timing_context(const RuntimeTimingContext&);
+ // runtime_restore_timing_context (machine rebinding) this keeps the idle-loop
+ // proofs, which a replay that is in step shares with the recording.
+ void runtime_restore_timing_values(const RuntimeTimingContext&);
++// Preserve a whole-subtree dispatch boundary when a native callback replaces
++// the interpreter bridge. Device ticks, IRQ delivery, guards and debugger
++// breaks still run. Window presentation and session scheduler yields are not
++// deferred. This temporary host scope is not snapshot state.
++class DeferHeadlessFrameYield {
++public:
++    DeferHeadlessFrameYield();
++    ~DeferHeadlessFrameYield();
++    DeferHeadlessFrameYield(const DeferHeadlessFrameYield&) = delete;
++    DeferHeadlessFrameYield& operator=(const DeferHeadlessFrameYield&) = delete;
++};
+ // Conservative native execution backend for the local-link qualification
+ // harness. CPU instructions accrue cycle debt; the session advances devices
+ // for every machine on one timeline. No machine's hardware runs ahead.
+diff --git a/tools/gba_recompile/config.cpp b/tools/gba_recompile/config.cpp
+index 266aed9..977a9aa 100644
+--- a/tools/gba_recompile/config.cpp
++++ b/tools/gba_recompile/config.cpp
+@@ -451,6 +451,14 @@ bool parse_jump_tables(const toml::array& arr,
+                 kAbortHeader, i);
+             return false;
+         }
++        if (auto node = t->get("defer_headless_frame_yield")) {
++            auto value = node->value<bool>();
++            if (!value) {
++                std::fprintf(stderr, "%s[[jump_table]] entry %zu: defer_headless_frame_yield must be boolean\n", kAbortHeader, i);
++                return false;
++            }
++            jt.defer_headless_frame_yield = *value;
++        }
+         jt.name = get_string_field(*t, "name", false, ok, err);
+         jt.note = get_string_field(*t, "note", false, ok, err);
+         out.push_back(std::move(jt));
+@@ -969,7 +977,13 @@ bool load_config_overlay(const std::string& path, Config& base) {
+     for (auto& jt : ov.jump_tables) {
+         bool dup = false;
+         for (const auto& have : base.jump_tables) {
+-            if (have.addr == jt.addr) { dup = true; break; }
++            if (have.addr == jt.addr) {
++                if (have.defer_headless_frame_yield != jt.defer_headless_frame_yield) {
++                    std::fprintf(stderr, "%sconflicting headless frame scope at jump_table 0x%08X\n", kAbortHeader, jt.addr);
++                    return false;
++                }
++                dup = true; break;
++            }
+         }
+         if (dup) { ++dropped_other; continue; }
+         base.jump_tables.push_back(std::move(jt));
+diff --git a/tools/gba_recompile/config.h b/tools/gba_recompile/config.h
+index 81805d3..9bbe4af 100644
+--- a/tools/gba_recompile/config.h
++++ b/tools/gba_recompile/config.h
+@@ -132,6 +132,7 @@ struct ConfigJumpTable {
+     uint32_t            count = 0;
+     JumpTableFormat     format = JumpTableFormat::Abs32;
+     JumpTableEntriesMode entries_mode = JumpTableEntriesMode::Arm;
++    bool                defer_headless_frame_yield = false;
+     std::string         name;
+     std::string         note;
+ };
+diff --git a/tools/gba_recompile/main.cpp b/tools/gba_recompile/main.cpp
+index 83572d5..c0e0914 100644
+--- a/tools/gba_recompile/main.cpp
++++ b/tools/gba_recompile/main.cpp
+@@ -980,6 +980,9 @@ void write_body(const std::string& dir,
+         if(native_regions) std::fprintf(f,
+             "#if defined(GBARECOMP_NATIVE_REGIONS) && defined(__cplusplus)\n"
+             "#include \"runtime_native_region.h\"\n#endif\n\n");
++        if (std::any_of(funcs.begin(), funcs.end(), [](const Function& fn) {
++                return fn.defer_headless_frame_yield;
++            })) std::fputs("#include \"runtime_bus_bridge.h\"\n\n", f);
+         for (const auto& fn : funcs) {
+             if (shard_count > 1 &&
+                 stable_shard_hash(fn) % shard_count != shard) {
+@@ -1283,6 +1286,7 @@ int main(int argc, char** argv) {
+     // both auto-data-ranges for the table bytes AND extra seeds),
+     // then extra_func seeds.
+     std::size_t jump_table_expanded_seeds = 0;
++    std::unordered_set<uint64_t> headless_scope_keys;
+     if (have_cfg) {
+         for (const auto& dr : cfg.data_ranges) {
+             finder.add_data_range(dr.start, dr.end, dr.note);
+@@ -1384,6 +1388,9 @@ int main(int argc, char** argv) {
+                 }
+                 finder.add_seed(FunctionSeed{
+                     target_addr, target_mode, std::string(buf)});
++                if (jt.defer_headless_frame_yield)
++                    headless_scope_keys.insert((static_cast<uint64_t>(target_addr) << 1u) |
++                        (target_mode == CpuMode::Thumb ? 1u : 0u));
+                 ++jump_table_expanded_seeds;
+             }
+         }
+@@ -1506,7 +1513,21 @@ int main(int argc, char** argv) {
+         return 1;
+     }
+ 
+-    const auto& funcs = finder.functions();
++    auto funcs = finder.functions();
++    std::size_t scoped_bodies = 0;
++    for (auto& fn : funcs) {
++        uint64_t key = (static_cast<uint64_t>(fn.addr) << 1u) |
++            (fn.mode == CpuMode::Thumb ? 1u : 0u);
++        if (headless_scope_keys.count(key)) {
++            fn.defer_headless_frame_yield = true;
++            ++scoped_bodies;
++        }
++    }
++    if (scoped_bodies != headless_scope_keys.size()) {
++        std::fprintf(stderr, "ERROR: scoped callback target is not an independent generated body\n");
++        return 1;
++    }
++    if (scoped_bodies) std::printf("==> scoped headless callback bodies: %zu\n", scoped_bodies);
+     const auto& stats = finder.stats();
+     if (have_cfg && !validate_thumb_alu_immediate_override_sites(
+             cfg, funcs, rom.data(), rom.size(), effective_rom_base)) {

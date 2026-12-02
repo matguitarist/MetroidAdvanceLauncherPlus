@@ -2,7 +2,7 @@
 import PackageDescription
 
 let package = Package(
-    name: "FusionLauncherPlus",
+    name: "MetroidAdvanceLauncherPlus",
     platforms: [.macOS(.v26)],
     dependencies: [
         .package(url: "https://github.com/sparkle-project/Sparkle", from: "2.6.0"),
@@ -21,13 +21,13 @@ let package = Package(
     ],
     targets: [
         // Rules and data logic with no SwiftUI, so tests run without the app.
-        .target(name: "FusionLauncherPlusKit", dependencies: [.product(name: "LogKit", package: "LogKit"),
+        .target(name: "MetroidAdvanceLauncherPlusKit", dependencies: [.product(name: "LogKit", package: "LogKit"),
                                                          .product(name: "ProcessKit", package: "ProcessKit"),
                                                          .product(name: "ArchiveKit", package: "ArchiveKit"),
                                                          .product(name: "DownloadKit", package: "DownloadKit")]),
         .executableTarget(
-            name: "FusionLauncherPlus",
-            dependencies: ["FusionLauncherPlusKit", .product(name: "Sparkle", package: "Sparkle"),
+            name: "MetroidAdvanceLauncherPlus",
+            dependencies: ["MetroidAdvanceLauncherPlusKit", .product(name: "Sparkle", package: "Sparkle"),
                            .product(name: "LogKitUI", package: "LogKit"), .product(name: "ProcessKit", package: "ProcessKit"),
                            .product(name: "ArchiveKit", package: "ArchiveKit"), .product(name: "DownloadKit", package: "DownloadKit"),
                            .product(name: "FileKit", package: "FileKit"), .product(name: "AppTestKit", package: "AppTestKit")],
@@ -36,7 +36,7 @@ let package = Package(
             // Sparkle.framework sits in Contents/Frameworks (build.sh copies it).
             linkerSettings: [.unsafeFlags(["-Xlinker", "-rpath", "-Xlinker", "@executable_path/../Frameworks"])]
         ),
-        .testTarget(name: "FusionLauncherPlusKitTests", dependencies: ["FusionLauncherPlusKit", .product(name: "ProcessKit", package: "ProcessKit"),
+        .testTarget(name: "MetroidAdvanceLauncherPlusKitTests", dependencies: ["MetroidAdvanceLauncherPlusKit", .product(name: "ProcessKit", package: "ProcessKit"),
                                                                 .product(name: "DownloadKit", package: "DownloadKit")]),
     ]
 )
