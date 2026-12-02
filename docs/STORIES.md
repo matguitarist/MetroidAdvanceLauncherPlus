@@ -317,17 +317,19 @@ Acceptance:
 - [manual] I play the new build to a save room before marking it tested.
 Status: todo
 
-### S-047 RetroArch shaders
-As the player, I pick a RetroArch shader (CRT, LCD grid, xBRZ) for the game in Settings › Display.
-Screens: settings-display
+### S-047 Picture effects
+As the player, I pick a picture effect (LCD grid, arcade CRT, living-room TV, rounded pixels) for the game in Settings › Effects, with a live preview.
+Screens: settings-effects
 Depends: S-010
 Notes:
-- gbarecomp has no shader loader: it draws with SDL's renderer (Metal on this Mac). Its HD path already
-  runs GLSL on SDL's OpenGL renderer, so a patch could add a .glslp pass there, as snesrecomp's glsl_shader.c does.
-- The shader files would download from libretro/glsl-shaders at a pinned commit (SM Launcher Plus S-014).
+- Native Metal effects from ShaderKit (~/Developer/ShaderKit, MIT): MSL source compiled at runtime, so players need only the Command Line Tools.
+- The recipe's metal-effects patch adds metal_effect.mm to gbarecomp: it draws each frame through the effect with SDL2's own Metal encoder (GBARECOMP_METAL_EFFECT, GBARECOMP_METAL_EFFECT_PARAMS). Recipe 2026.12.02.3.
+- RetroArch .glslp or slang presets are not supported; translating slang (glslang + SPIRV-Cross) could come later.
 Acceptance:
-- [self] A chosen shader loads in the game; a broken one falls back to the plain picture with a log line.
-Status: todo
+- [unit] effect.ini round trip, values kept per effect and clamped, the program and variables written for the game.
+- [self] Both games compile the effect ("metal_effect: on") and a captured frame differs from the plain one.
+- [snap] settings-effects shows the picker, preview and sliders in light and dark, English and French.
+Status: done (2026-12-02; 63 unit tests, self-test 94 checks with both games built, frames checked by eye)
 
 ## Later
 - Mods: `.gbamod` packages, once MetroidFusionRecomp turns on `GBARECOMP_ENABLE_MODS` (or our patch does).

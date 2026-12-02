@@ -26,6 +26,7 @@ struct SettingsView: View {
             switch tab {
             case .general: GeneralSettings()
             case .display: DisplaySettingsView()
+            case .effects: EffectsSettingsView()
             case .sound: SoundSettingsView()
             case .controls: ControlsSettingsView()
             case .appearance: AppearanceSettings()
@@ -40,7 +41,7 @@ struct SettingsView: View {
 
 /// The Settings tabs. Snapshot mode walks through every case.
 enum SettingsTab: String, CaseIterable, Identifiable {
-    case general, display, sound, controls, appearance, updates
+    case general, display, effects, sound, controls, appearance, updates
 
     var id: String { rawValue }
 
@@ -48,6 +49,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         switch self {
         case .general: String(localized: "General")
         case .display: String(localized: "Display")
+        case .effects: String(localized: "Effects")
         case .sound: String(localized: "Sound")
         case .controls: String(localized: "Controls")
         case .appearance: String(localized: "Appearance")
@@ -59,6 +61,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         switch self {
         case .general: "gearshape"
         case .display: "display"
+        case .effects: "camera.filters"
         case .sound: "speaker.wave.2"
         case .controls: "gamecontroller"
         case .appearance: "paintpalette"

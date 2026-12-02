@@ -2,6 +2,15 @@
 
 Bugs fixed here, newest first, each with the rule it teaches.
 
+## 2026-12-02 The metal-effects patch was "corrupt"
+
+- **Seen:** the self-test's builds stopped at "couldn't apply metal-effects"; the same diff applied by hand.
+- **Cause:** the diff sat in a Swift raw string whose closing `"""#` came right after the last line, so the
+  text had no final newline, and `git apply` calls such a patch corrupt.
+- **Fix:** a blank line before the closing delimiter; a test checks every recipe patch ends with a newline.
+- **Rule:** a patch kept in a Swift multi-line string ends with an empty line before `"""`; test it.
+- **Other apps:** SM and AM2R Launcher Plus don't apply patches.
+
 ## 2026-12-02 A tall Play page blanked the sidebar
 
 - **Seen:** with the Rebuild banner, the Zero Mission page's snapshot had an empty sidebar and the page

@@ -29,7 +29,7 @@ import Testing
         #expect(zero.romInSource && !fusion.romInSource)
         #expect(zero.generatorArguments == ["--config", "game.toml"] && fusion.generatorArguments.contains("symbols/AMTE_symbols.toml"))
         #expect(zero.folderName != fusion.folderName && zero.librariesKey == fusion.librariesKey)
-        #expect(zero.patches.map(\.name) == ["gbarecomp-scoped-frame-yield", "no-bios", "controller-mapping"])
+        #expect(zero.patches.map(\.name) == ["gbarecomp-scoped-frame-yield", "no-bios", "controller-mapping", "metal-effects"])
         let framework = zero.patches[0].diff, title = zero.patches[1].diff
         #expect(framework.hasPrefix("diff --git a/gbarecomp/") && framework.contains("DeferHeadlessFrameYield") && framework.hasSuffix("\n"))
         #expect(title.contains("hle = true") && title.contains("skip_intro = true") && title.contains("--bios-hle") && title.hasSuffix("\n"))
@@ -170,5 +170,17 @@ import Testing
         #expect(table.contains("kRuiGbaPadSpec") && table.contains("kRuiGbaKeyBits"))
         #expect(BuildRecipe.hasControllerMapping(version: BuildRecipe.fusion.version))
         #expect(!BuildRecipe.hasControllerMapping(version: "2026.12.02"))
+    }
+
+    @Test func metalEffectsPatchIsInBothRecipes() {
+        for recipe in [BuildRecipe.fusion, .zeroMission] {
+            let patch = recipe.patches.first { $0.name == "metal-effects" }
+            #expect(patch?.diff.contains("b/gbarecomp/src/runtime/metal_effect.mm") == true)
+            #expect(patch?.diff.contains("GBARECOMP_METAL_EFFECTS=1") == true)
+            #expect(BuildRecipe.hasMetalEffects(version: recipe.version))
+            // git apply calls a patch without its last newline corrupt.
+            #expect(recipe.patches.allSatisfy { $0.diff.hasSuffix("\n") })
+        }
+        #expect(!BuildRecipe.hasMetalEffects(version: "2026.12.02.2"))
     }
 }

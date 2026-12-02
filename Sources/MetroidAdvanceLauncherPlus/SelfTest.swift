@@ -138,6 +138,7 @@ extension SelfTest {
             check("the ROM's temporary copy and link are gone", Self.files(in: DataFolder.runROM).isEmpty
                   && !FileManager.default.fileExists(atPath: work.appending(path: "source/\(game.fileName)").path), "\(Self.files(in: DataFolder.runROM))")
             await checkPlay(model)
+            await checkEffect(model)
             if game == .zeroMission { await checkRebuild(profile, model: model) }
         }
         model.cancelInstall()  // a failed build keeps its page open until Cancel
@@ -209,6 +210,38 @@ extension SelfTest {
         }
     }
 
+
+    /// S-047: the game compiles a ShaderKit effect and draws through it. Two captured frames of the
+    /// same moment, without and with the effect, must differ.
+    private static func checkEffect(_ model: AppModel) async {
+        guard let profile = model.currentProfile else { return }
+        let fm = FileManager.default
+        func capture(_ name: String) async -> (log: String, frame: Data?) {
+            let folder = fm.temporaryDirectory.appending(path: "effect-\(name)-\(UUID().uuidString)")
+            try? fm.createDirectory(at: folder, withIntermediateDirectories: true)
+            defer { try? fm.removeItem(at: folder) }
+            await model.play(extraArguments: ["--capture-out", folder.path, "--capture-size", "960x640",
+                                              "--capture-from", "600", "--capture-to", "600", "--exit-at-frame", "601"])
+            let deadline = Date.now.addingTimeInterval(90)
+            while model.isPlaying, Date.now < deadline { try? await Task.sleep(for: .milliseconds(100)) }
+            let logs = (try? fm.contentsOfDirectory(at: GameRunner.logFolder(for: profile), includingPropertiesForKeys: nil)) ?? []
+            let newest = logs.filter { $0.pathExtension == "log" }.max { $0.lastPathComponent < $1.lastPathComponent }
+            let log = newest.flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? ""
+            let frame = (try? fm.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil))?.first.flatMap { try? Data(contentsOf: $0) }
+            return (log, frame)
+        }
+        try? EffectSettings().write(game: profile.gameFolder)
+        let plain = await capture("none")
+        try? EffectSettings(effectID: "crt-arcade").write(game: profile.gameFolder)
+        let effect = await capture("crt")
+        try? EffectSettings().write(game: profile.gameFolder)
+        let line = effect.log.components(separatedBy: "\n").first { $0.contains("metal_effect") } ?? String(effect.log.suffix(300))
+        check("\(profile.game.name) compiles the effect and draws through it",
+              effect.log.contains("metal_effect: on") && !plain.log.contains("metal_effect"), line)
+        check("the captured picture changes with the effect",
+              plain.frame != nil && effect.frame != nil && plain.frame != effect.frame,
+              "\(plain.frame?.count ?? 0) and \(effect.frame?.count ?? 0) bytes")
+    }
 
     private static func zipNames(_ zip: URL) -> [String] {
         (try? Zip.names(zip)) ?? []

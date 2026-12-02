@@ -119,6 +119,11 @@ enum Snapshot {
             await run.shoot("app-whats-new", window: { WindowShot.mainWindow()?.attachedSheet },
                            show: { WhatsNewState.shared.shown = .sample }, hide: { WhatsNewState.shared.shown = nil })
             if run.wants("settings") {
+                // Display shows an effect with its preview (S-047); the seed's game folders are in the test data.
+                if let game = model.currentProfile?.gameFolder {
+                    try? FileManager.default.createDirectory(at: game, withIntermediateDirectories: true)
+                    try? EffectSettings(effectID: "crt-arcade").write(game: game)
+                }
                 await run.shootSettings(tabs: SettingsTab.allCases.map(\.rawValue), open: { openSettings() },
                                         select: { model.settingsTab = SettingsTab(rawValue: $0)! })
             }

@@ -154,7 +154,7 @@ struct RebuildBanner: View {
             VStack(alignment: .leading, spacing: Space.xs) {
                 Text("A newer build is ready: \(profile.game.recipe.version)")
                     .font(.headline)
-                Text("Adds controller buttons to Settings › Controls. Saves and settings stay.")
+                Text("Adds picture effects and controller buttons to Settings. Saves and settings stay.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -369,7 +369,7 @@ enum SeedData {
             try? model.context.save()
         }
         if !model.profiles.contains(where: { $0.game == .fusion }) {
-            let profile = Profile(name: "Metroid Fusion", gameVersion: "2026.12.02.2")
+            let profile = Profile(name: "Metroid Fusion", gameVersion: "2026.12.02.3")
             profile.installedAt = Date(timeIntervalSince1970: 1_795_100_000)
             profile.lastPlayedAt = Date.now.addingTimeInterval(-2 * 3600)
             profile.playTime = 8040
@@ -377,7 +377,7 @@ enum SeedData {
             try? model.context.save()
         }
         if model.profiles.count == 2 {
-            let practice = Profile(name: "Practice", gameVersion: "2026.12.02.2")
+            let practice = Profile(name: "Practice", gameVersion: "2026.12.02.3")
             practice.installedAt = Date(timeIntervalSince1970: 1_794_500_000)
             practice.lastPlayedAt = Date.now.addingTimeInterval(-5 * 86400)
             practice.playTime = 1260

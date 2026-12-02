@@ -5001,12 +5001,72 @@
         }
       }
     },
-    "Adds controller buttons to Settings › Controls. Saves and settings stay.": {
+    "Adds picture effects and controller buttons to Settings. Saves and settings stay.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ajoute les boutons de la manette dans Réglages › Commandes. Sauvegardes et réglages sont conservés."
+            "value": "Ajoute les effets d’image et les boutons de la manette dans les Réglages. Sauvegardes et réglages sont conservés."
+          }
+        }
+      }
+    },
+    "Effect": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effet"
+          }
+        }
+      }
+    },
+    "Preview of the effect": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aperçu de l’effet"
+          }
+        }
+      }
+    },
+    "This Mac can't draw the preview.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce Mac ne peut pas afficher l’aperçu."
+          }
+        }
+      }
+    },
+    "This build can't show effects yet. Rebuild the game from its page; saves and settings stay.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette version ne peut pas encore afficher d’effets. Recompilez le jeu depuis sa page ; sauvegardes et réglages sont conservés."
+          }
+        }
+      }
+    },
+    "An effect replaces Display › Scaling; screen colours and scanlines still apply. The preview uses a made-up scene.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un effet remplace Affichage › Agrandissement ; les couleurs d’écran et les lignes de balayage s’appliquent toujours. L’aperçu utilise une scène inventée."
+          }
+        }
+      }
+    },
+    "Effects": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effets"
           }
         }
       }
