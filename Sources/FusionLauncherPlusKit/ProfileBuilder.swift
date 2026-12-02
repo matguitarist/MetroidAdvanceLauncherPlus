@@ -3,7 +3,8 @@ import Foundation
 /// Puts a freshly built game into a profile (S-004):
 /// `<profiles>/<id>/game/` holds the game, `<profiles>/<id>/profile.json` says what it is.
 /// Ported from SM Launcher Plus's ProfileBuilder: built in a staging folder, swapped in only when complete.
-/// Only the executable and its `assets/` are copied; the build folder with the generated code stays behind.
+/// Only the executable, the libraries beside it (SDL2) and its `assets/` are copied; the build folder with the
+/// generated code stays behind.
 public enum ProfileBuilder {
     /// The game's executable, at the top of the game folder.
     public static let executable = BuildRecipe.executable
@@ -59,6 +60,9 @@ public enum ProfileBuilder {
         do {
             try fm.createDirectory(at: game, withIntermediateDirectories: true)
             try fm.copyItem(at: binary, to: game.appending(path: executable))
+            for library in (try fm.contentsOfDirectory(atPath: build.path)) where library.hasSuffix(".dylib") {
+                try fm.copyItem(at: build.appending(path: library), to: game.appending(path: library))
+            }
             let assets = build.appending(path: "assets", directoryHint: .isDirectory)
             if fm.fileExists(atPath: assets.path) { try fm.copyItem(at: assets, to: game.appending(path: "assets")) }
             try fm.createDirectory(at: game.appending(path: "saves", directoryHint: .isDirectory), withIntermediateDirectories: true)

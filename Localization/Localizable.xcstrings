@@ -4131,16 +4131,6 @@
         }
       }
     },
-    "This Mac needs %@ to build the game.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ce Mac a besoin de %@ pour compiler le jeu."
-          }
-        }
-      }
-    },
     "This ROM has been patched. Use an unmodified copy.": {
       "localizations": {
         "fr": {
@@ -4267,6 +4257,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "Framework gbarecomp"
+          }
+        }
+      }
+    },
+    "GitHub didn't answer. Check your connection. If a firewall such as LuLu or Little Snitch asks, allow Fusion Launcher Plus, then try again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub n’a pas répondu. Vérifiez votre connexion. Si un pare-feu comme LuLu ou Little Snitch le demande, autorisez Fusion Launcher Plus, puis réessayez."
+          }
+        }
+      }
+    },
+    "Fusion Launcher Plus needs Apple's Command Line Tools to build the game.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fusion Launcher Plus a besoin des Command Line Tools d’Apple pour compiler le jeu."
+          }
+        }
+      }
+    },
+    "The download of %@ was damaged. Try again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le téléchargement de %@ est endommagé. Réessayez."
+          }
+        }
+      }
+    },
+    "Building %@ failed. Show Log has the details.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La compilation de %@ a échoué. Afficher le journal donne les détails."
+          }
+        }
+      }
+    },
+    "The game was built against libraries from outside macOS. Show Log has the details.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le jeu a été compilé avec des bibliothèques extérieures à macOS. Afficher le journal donne les détails."
+          }
+        }
+      }
+    },
+    "Free from Apple, about 1 GB, installed once.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratuit chez Apple, environ 1 Go, installé une seule fois."
           }
         }
       }

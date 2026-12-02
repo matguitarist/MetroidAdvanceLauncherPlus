@@ -13,7 +13,7 @@ import Testing
 
     static func makeBuild(in folder: URL, executable: Bool = true) throws -> URL {
         let build = folder.appending(path: "build", directoryHint: .isDirectory)
-        for path in ["assets/fonts/ui.ttf", "assets/img/logo.png", "CMakeCache.txt", "CMakeFiles/x.o"] {
+        for path in ["assets/fonts/ui.ttf", "assets/img/logo.png", "libSDL2-2.0.0.dylib", "CMakeCache.txt", "CMakeFiles/x.o"] {
             let file = build.appending(path: path)
             try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
             try Data(path.utf8).write(to: file)
@@ -34,7 +34,7 @@ import Testing
         let info = ProfileBuilder.Info(version: "2026.12.02", installedAt: Date(timeIntervalSince1970: 1_796_000_000), romSHA1: SupportedROM.sha1)
         let game = try ProfileBuilder.install(build: build, profile: profile, info: info)
         let files = Set(FileManager.default.subpaths(atPath: game.path) ?? [])
-        #expect(files.isSuperset(of: [ProfileBuilder.executable, "assets/fonts/ui.ttf", "assets/img/logo.png", "saves"]))
+        #expect(files.isSuperset(of: [ProfileBuilder.executable, "libSDL2-2.0.0.dylib", "assets/fonts/ui.ttf", "assets/img/logo.png", "saves"]))
         #expect(!files.contains("CMakeCache.txt") && !files.contains { $0.hasPrefix("CMakeFiles") })
         #expect(FileManager.default.isExecutableFile(atPath: game.appending(path: ProfileBuilder.executable).path))
         #expect(ProfileBuilder.Info.read(from: profile) == info)

@@ -1,3 +1,4 @@
+import FusionLauncherPlusKit
 import SwiftUI
 
 /// Build progress (S-002 to S-004): tools, sources, generate, compile, check, set up, with Cancel and Try Again.
@@ -30,6 +31,12 @@ struct InstallPage: View {
         }
         .onChange(of: state.failure) {
             if let failure = state.failure { AccessibilityNotification.Announcement(failure).post() }
+        }
+        // S-002: back from macOS's installer for the Command Line Tools, the build goes on by itself.
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            guard !state.missingTools.isEmpty, GameBuilder.Toolchain.hasCommandLineTools() else { return }
+            model.install = nil
+            model.startInstall()
         }
     }
 
@@ -65,6 +72,11 @@ struct InstallPage: View {
                         .font(.callout)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
+                    if !state.missingTools.isEmpty {
+                        Text("Free from Apple, about 1 GB, installed once.")
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                    }
                 }
             }
             .gridProbe("step-\(step)", area: "install-steps")

@@ -53,9 +53,10 @@ extension SelfTest {
             }
 
             // S-002: the build tools.
-            switch Result(catching: { try GameBuilder.Toolchain.locate() }) {
-            case .success(let tools): check("the build tools are found", FileManager.default.isExecutableFile(atPath: tools.cmake.path), tools.cmake.path)
-            case .failure(let error): skip("the build tools aren't all on this Mac: \(error)")
+            if GameBuilder.Toolchain.hasCommandLineTools() {
+                check("the Command Line Tools are found", true)
+            } else {
+                skip("this Mac has no Command Line Tools")
             }
             check("the bundled recipe pins every source to a full commit",
                   BuildRecipe.bundled.sources.allSatisfy { $0.commit.count == 40 } && BuildRecipe.bundled.title.name == "MetroidFusionRecomp")
@@ -74,6 +75,13 @@ extension SelfTest {
                           info?.version == BuildRecipe.bundled.version && info?.romSHA1 == SupportedROM.sha1)
                     check("the game is in the profile, with no quarantine flag",
                           FileManager.default.isExecutableFile(atPath: profile.executable.path) && !ProfileBuilder.isQuarantined(profile.executable))
+                    let links = (try? Shell.runSync("/usr/bin/otool", ["-L", profile.executable.path]).text) ?? ""
+                    check("the game loads only macOS's libraries and its own SDL2, never Homebrew's",
+                          GameBuilder.outsideLibraries(otool: links).isEmpty && links.contains("@rpath/\(GameBuilder.sdl2Runtime)")
+                          && FileManager.default.fileExists(atPath: profile.gameFolder.appending(path: GameBuilder.sdl2Runtime).path), links)
+                    check("CMake, Ninja and the libraries are kept in Tools for the next build",
+                          BuildTools.toolState(BuildRecipe.cmake, in: DataFolder.tools) == .ready && BuildTools.toolState(BuildRecipe.ninja, in: DataFolder.tools) == .ready
+                          && FileManager.default.fileExists(atPath: DataFolder.tools.appending(path: "libs-\(BuildRecipe.bundled.librariesKey)/.complete").path))
                     let work = DataFolder.builds.appending(path: BuildRecipe.bundled.version, directoryHint: .isDirectory)
                     check("the code generated from the ROM is removed after the build",
                           !FileManager.default.fileExists(atPath: work.appending(path: "source/generated").path)

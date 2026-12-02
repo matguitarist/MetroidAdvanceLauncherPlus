@@ -20,6 +20,52 @@ import Testing
         #expect(try JSONDecoder().decode(BuildRecipe.self, from: data) == BuildRecipe.bundled)
     }
 
+    @Test func theToolsAndLibrariesArePinned() {
+        let recipe = BuildRecipe.bundled
+        for tool in [recipe.cmake, recipe.ninja] {
+            #expect(tool.sha256.count == 64 && tool.sha256.allSatisfy(\.isHexDigit), "\(tool.name)")
+            #expect(tool.url.scheme == "https" && tool.url.absoluteString.contains(tool.version))
+        }
+        #expect(recipe.libraries.map(\.source.name) == ["SDL2", "FreeType"])
+        #expect(recipe.libraries.allSatisfy { $0.source.commit.count == 40 })
+        // Any change to a pin or an option builds the libraries again, in a folder of their own.
+        var changed = recipe
+        changed.libraries[1].options.append("-DFT_DISABLE_ZLIB=ON")
+        #expect(recipe.librariesKey.count == 12 && recipe.librariesKey == BuildRecipe.bundled.librariesKey && changed.librariesKey != recipe.librariesKey)
+    }
+
+    @Test func aToolInToolsIsReusedOnlyWhenItIsTheRecipesOne() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "BuildToolsTests-\(UUID())", directoryHint: .isDirectory)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let tool = BuildRecipe.ninja
+        #expect(BuildTools.toolState(tool, in: folder) == .missing)
+        let home = folder.appending(path: tool.folderName, directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: home, withIntermediateDirectories: true)
+        let executable = home.appending(path: tool.executable)
+        try Data("#!/bin/sh\n".utf8).write(to: executable)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: executable.path)
+        #expect(BuildTools.toolState(tool, in: folder) == .mismatch, "no record of where it came from")
+        try Data(String(repeating: "0", count: 64).utf8).write(to: home.appending(path: ".sha256"))
+        #expect(BuildTools.toolState(tool, in: folder) == .mismatch, "another archive")
+        try Data(tool.sha256.utf8).write(to: home.appending(path: ".sha256"))
+        #expect(BuildTools.toolState(tool, in: folder) == .ready)
+        try FileManager.default.removeItem(at: executable)
+        #expect(BuildTools.toolState(tool, in: folder) == .mismatch, "its executable is gone")
+    }
+
+    @Test func onlyMacOSLibrariesAndTheGamesOwnAreAllowed() {
+        let clean = """
+        /x/MetroidFusionRecomp:
+        \t/usr/lib/libz.1.dylib (compatibility version 1.0.0, current version 1.2.12)
+        \t@rpath/libSDL2-2.0.0.dylib (compatibility version 3201.0.0, current version 3201.10.0)
+        \t/System/Library/Frameworks/OpenGL.framework/Versions/A/OpenGL (compatibility version 1.0.0, current version 1.0.0)
+        \t/usr/lib/libc++.1.dylib (compatibility version 1.0.0, current version 2200.32.0)
+        """
+        #expect(GameBuilder.outsideLibraries(otool: clean).isEmpty)
+        let homebrew = clean + "\n\t/opt/homebrew/opt/freetype/lib/libfreetype.6.dylib (compatibility version 27.0.0, current version 27.7.0)"
+        #expect(GameBuilder.outsideLibraries(otool: homebrew) == ["/opt/homebrew/opt/freetype/lib/libfreetype.6.dylib"])
+    }
+
     @Test func ninjaProgressIsRead() {
         #expect(GameBuilder.ninjaProgress("[12/138] Building CXX object x.o") ?? (0, 0) == (12, 138))
         #expect(GameBuilder.ninjaProgress("[0/0] nothing") == nil)
@@ -53,8 +99,7 @@ import Testing
         try Data((Self.titleCMakeLists + "\n").utf8).write(to: folder.appending(path: "CMakeLists.txt"))
         _ = try Shell.runSync("/usr/bin/git", ["init", "-q"], options: Shell.Options(directory: folder)).check()
         let builder = GameBuilder(recipe: BuildRecipe.bundled, work: folder.appending(path: "work"),
-                                  tools: .init(cmake: URL(fileURLWithPath: "/x"), ninja: URL(fileURLWithPath: "/x"),
-                                               sdl2Include: URL(fileURLWithPath: "/x"), sdl2Library: URL(fileURLWithPath: "/x")))
+                                  tools: .init(cmake: URL(fileURLWithPath: "/x"), ninja: URL(fileURLWithPath: "/x"), prefix: URL(fileURLWithPath: "/x")))
         // The builder's source folder is <work>/source: point it at the fixture.
         try FileManager.default.createDirectory(at: builder.work, withIntermediateDirectories: true)
         try FileManager.default.createSymbolicLink(at: builder.source, withDestinationURL: folder)

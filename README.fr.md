@@ -11,12 +11,9 @@ distribue jamais la ROM, un BIOS ni aucune image de Nintendo, et ne contient auc
 le code source libre du jeu sur GitHub, génère le jeu à partir de votre ROM sur votre Mac et l’y compile.
 Aucun fichier BIOS n’est nécessaire.
 
-La compilation demande les Command Line Tools d’Apple et, pour l’instant, CMake, Ninja et SDL2 de Homebrew :
-
-```zsh
-xcode-select --install
-brew install cmake ninja sdl2
-```
+La compilation demande les Command Line Tools gratuits d’Apple ; Fusion Launcher Plus propose de les installer.
+Il récupère tout le reste lui-même, épinglé et vérifié : CMake et Ninja depuis leurs publications, SDL2 et
+FreeType compilés depuis leurs sources. Homebrew n’est pas nécessaire. La première compilation prend environ deux minutes.
 
 ## Compiler le lanceur
 

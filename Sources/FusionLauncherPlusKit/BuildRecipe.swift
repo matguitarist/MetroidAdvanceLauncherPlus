@@ -34,11 +34,20 @@ public struct BuildRecipe: Codable, Equatable, Sendable {
     public var version: String
     public var sources: [Source]
     public var patches: [Patch]
+    /// The build tools (S-002).
+    public var cmake: Tool
+    public var ninja: Tool
+    /// Libraries the game links, built from source so it never needs Homebrew (S-002).
+    public var libraries: [Library]
 
-    public init(version: String, sources: [Source], patches: [Patch]) {
+    public init(version: String, sources: [Source], patches: [Patch], cmake: Tool = BuildRecipe.cmake, ninja: Tool = BuildRecipe.ninja,
+                libraries: [Library] = BuildRecipe.bundledLibraries) {
         self.version = version
         self.sources = sources
         self.patches = patches
+        self.cmake = cmake
+        self.ninja = ninja
+        self.libraries = libraries
     }
 
     /// The title's own repository, checked out first; the others go inside it.

@@ -10,12 +10,9 @@ You need your own copy of Metroid Fusion (USA). Fusion Launcher Plus never downl
 the ROM, a BIOS or any Nintendo art, and includes no game files: it fetches the game's open source code
 from GitHub, generates the game from your ROM on your Mac, and compiles it there. No BIOS file is needed.
 
-Building needs Apple's Command Line Tools, and for now CMake, Ninja and SDL2 from Homebrew:
-
-```zsh
-xcode-select --install
-brew install cmake ninja sdl2
-```
+Building needs Apple's free Command Line Tools; Fusion Launcher Plus offers to install them. It fetches
+everything else itself, pinned and checked: CMake and Ninja from their releases, and SDL2 and FreeType built
+from source. No Homebrew needed. The first build takes about two minutes.
 
 ## Build the launcher
 

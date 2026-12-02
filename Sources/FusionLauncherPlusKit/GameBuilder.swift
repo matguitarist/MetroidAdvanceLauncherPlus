@@ -18,10 +18,18 @@ public struct GameBuilder: Sendable {
     }
 
     public enum Failure: Error, Equatable, Sendable {
-        /// Apple's Command Line Tools, CMake, Ninja or SDL2 aren't on this Mac (S-002), by name.
+        /// Apple's Command Line Tools aren't on this Mac (S-002).
         case missingTools([String])
+        /// A downloaded tool isn't the file the recipe names, or didn't unpack.
+        case damagedTool(String)
+        /// A library didn't build; its last lines are in the log.
+        case library(String, String)
+        /// The built game needs a library from outside macOS and its own folder, such as Homebrew's.
+        case linksOutside([String])
         /// git couldn't fetch a source: no connection, or GitHub refused.
         case fetch(String)
+        /// A download got no answer at all: offline, or a firewall (LuLu, Little Snitch) holding the app back.
+        case timedOut(String)
         /// A source isn't at the recipe's commit after fetching it.
         case wrongCommit(String)
         /// A patch doesn't apply to the title.
@@ -32,35 +40,23 @@ public struct GameBuilder: Sendable {
         case smokeTest(String)
     }
 
-    /// Where the tools are. S-002 will fetch CMake and Ninja and ship SDL2; until then they come
-    /// from Homebrew (`Toolchain.locate()`).
+    /// Where the tools and libraries are (S-002): `BuildTools.prepare` gives one.
     public struct Toolchain: Equatable, Sendable {
         public var cmake: URL
         public var ninja: URL
-        public var sdl2Include: URL
-        public var sdl2Library: URL
+        /// Where SDL2 and FreeType are installed.
+        public var prefix: URL
 
-        public init(cmake: URL, ninja: URL, sdl2Include: URL, sdl2Library: URL) {
+        public init(cmake: URL, ninja: URL, prefix: URL) {
             self.cmake = cmake
             self.ninja = ninja
-            self.sdl2Include = sdl2Include
-            self.sdl2Library = sdl2Library
+            self.prefix = prefix
         }
 
-        /// Finds the tools, or says which are missing. `roots` are where SDL2 may be installed.
-        public static func locate(roots: [URL] = [URL(fileURLWithPath: "/opt/homebrew/opt/sdl2"), URL(fileURLWithPath: "/usr/local/opt/sdl2")]) throws(Failure) -> Toolchain {
-            var missing: [String] = []
-            if !hasCommandLineTools() { missing.append("Command Line Tools") }
-            let cmake = Shell.locate("cmake")
-            if cmake == nil { missing.append("CMake") }
-            let ninja = Shell.locate("ninja")
-            if ninja == nil { missing.append("Ninja") }
-            let sdl = roots.first { FileManager.default.fileExists(atPath: $0.appending(path: "include/SDL2/SDL.h").path) }
-            if sdl == nil { missing.append("SDL2") }
-            guard missing.isEmpty, let cmake, let ninja, let sdl else { throw .missingTools(missing) }
-            return Toolchain(cmake: cmake, ninja: ninja, sdl2Include: sdl.appending(path: "include/SDL2"),
-                             sdl2Library: sdl.appending(path: "lib/libSDL2.dylib"))
-        }
+        public var sdl2Include: URL { prefix.appending(path: "include/SDL2", directoryHint: .isDirectory) }
+        public var sdl2Library: URL { prefix.appending(path: "lib/libSDL2.dylib") }
+        /// The file the game loads at run time, copied next to it.
+        public var sdl2Runtime: URL { prefix.appending(path: "lib/\(GameBuilder.sdl2Runtime)") }
 
         /// True when xcrun finds clang, from the Command Line Tools or from Xcode.
         /// (Xcode keeps it in a toolchain folder, not under `xcode-select -p`.)
@@ -70,6 +66,9 @@ public struct GameBuilder: Sendable {
             return FileManager.default.isExecutableFile(atPath: output.text.trimmingCharacters(in: .whitespacesAndNewlines))
         }
     }
+
+    /// SDL2's library as the game links it (`@rpath/libSDL2-2.0.0.dylib`).
+    public static let sdl2Runtime = "libSDL2-2.0.0.dylib"
 
     public var recipe: BuildRecipe
     public var work: URL
@@ -121,6 +120,7 @@ public struct GameBuilder: Sendable {
         try await compile(cancel: cancel, progress: progress)
 
         progress.step(.check)
+        try await checkLinks()
         try await smokeTest(rom: rom, cancel: cancel, log: progress.line)
         return gameBuild
     }
@@ -129,32 +129,39 @@ public struct GameBuilder: Sendable {
 
     /// Each source at its commit: fetched with `--depth 1` the first time, left alone when it's already there.
     func fetchSources(cancel: Shell.CancelFlag?, log: @escaping @Sendable (String) -> Void) async throws {
-        let fm = FileManager.default
-        try fm.createDirectory(at: source, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: source, withIntermediateDirectories: true)
         for item in recipe.sources {
             let folder = item.path.isEmpty ? source : source.appending(path: item.path, directoryHint: .isDirectory)
-            if (try? await git(["rev-parse", "HEAD"], in: folder))?.text.trimmingCharacters(in: .whitespacesAndNewlines) == item.commit,
-               fm.fileExists(atPath: folder.appending(path: ".git").path) {
-                continue
-            }
-            log("Fetching \(item.name) at \(item.commit.prefix(10))")
-            // A fresh, empty repository: a half-fetched one from a cancelled build is started over.
-            if item.path.isEmpty {
-                try? fm.removeItem(at: folder.appending(path: ".git"))
-            } else {
-                try? fm.removeItem(at: folder)
-            }
-            try fm.createDirectory(at: folder, withIntermediateDirectories: true)
-            do {
-                try await git(["init", "-q"], in: folder)
-                try await git(["fetch", "-q", "--depth", "1", item.repository.absoluteString, item.commit], in: folder, cancel: cancel, timeout: .seconds(600))
-                try await git(["checkout", "-q", "-f", "FETCH_HEAD"], in: folder)
-            } catch let error as ShellError {
-                throw Failure.fetch("\(item.name): \(error.output?.errorText.trimmingCharacters(in: .whitespacesAndNewlines) ?? "\(error)")")
-            }
-            let head = try await git(["rev-parse", "HEAD"], in: folder).text.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard head == item.commit else { throw Failure.wrongCommit(item.name) }
+            try await Self.checkout(item, into: folder, keepsFiles: item.path.isEmpty, cancel: cancel, log: log)
         }
+    }
+
+    /// One source at its commit in `folder`. A folder already at that commit is left alone; anything else
+    /// is fetched fresh. `keepsFiles` keeps the folder's other files (the title holds the other sources).
+    static func checkout(_ item: BuildRecipe.Source, into folder: URL, keepsFiles: Bool = false, cancel: Shell.CancelFlag?,
+                         log: @escaping @Sendable (String) -> Void) async throws {
+        let fm = FileManager.default
+        if fm.fileExists(atPath: folder.appending(path: ".git").path),
+           (try? await git(["rev-parse", "HEAD"], in: folder))?.text.trimmingCharacters(in: .whitespacesAndNewlines) == item.commit {
+            return
+        }
+        log("Fetching \(item.name) at \(item.commit.prefix(10))")
+        // A fresh, empty repository: a half-fetched one from a cancelled build is started over.
+        if keepsFiles {
+            try? fm.removeItem(at: folder.appending(path: ".git"))
+        } else {
+            try? fm.removeItem(at: folder)
+        }
+        try fm.createDirectory(at: folder, withIntermediateDirectories: true)
+        do {
+            try await git(["init", "-q"], in: folder)
+            try await git(["fetch", "-q", "--depth", "1", item.repository.absoluteString, item.commit], in: folder, cancel: cancel, timeout: .seconds(600))
+            try await git(["checkout", "-q", "-f", "FETCH_HEAD"], in: folder)
+        } catch let error as ShellError {
+            throw Failure.fetch("\(item.name): \(error.output?.errorText.trimmingCharacters(in: .whitespacesAndNewlines) ?? "\(error)")")
+        }
+        let head = try await git(["rev-parse", "HEAD"], in: folder).text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard head == item.commit else { throw Failure.wrongCommit(item.name) }
     }
 
     /// Our patches, each applied once: one that already applied (it reverses cleanly) is skipped.
@@ -162,9 +169,9 @@ public struct GameBuilder: Sendable {
         for patch in recipe.patches {
             let file = work.appending(path: "\(patch.name).diff")
             try Data(patch.diff.utf8).write(to: file)
-            if (try? await git(["apply", "--reverse", "--check", file.path], in: source)) != nil { continue }
+            if (try? await Self.git(["apply", "--reverse", "--check", file.path], in: source)) != nil { continue }
             do {
-                try await git(["apply", file.path], in: source)
+                try await Self.git(["apply", file.path], in: source)
                 log("Applied \(patch.name)")
             } catch {
                 throw Failure.patch(patch.name)
@@ -173,7 +180,7 @@ public struct GameBuilder: Sendable {
     }
 
     @discardableResult
-    func git(_ arguments: [String], in folder: URL, cancel: Shell.CancelFlag? = nil, timeout: Duration = .seconds(60)) async throws -> Shell.Output {
+    static func git(_ arguments: [String], in folder: URL, cancel: Shell.CancelFlag? = nil, timeout: Duration = .seconds(60)) async throws -> Shell.Output {
         try await Shell.run("/usr/bin/git", arguments, options: Shell.Options(directory: folder, timeout: timeout, cancel: cancel)).check()
     }
 
@@ -181,13 +188,22 @@ public struct GameBuilder: Sendable {
 
     /// CMake's settings every configure gets.
     var commonCMake: [String] {
-        ["-G", "Ninja", "-DCMAKE_BUILD_TYPE=Release", "-DCMAKE_MAKE_PROGRAM=\(tools.ninja.path)",
-         "-DGBARECOMP_TOMLPP_INCLUDE_DIR=\(source.appending(path: ".deps/tomlplusplus").path)"]
+        BuildTools.commonCMake(ninja: tools.ninja) + ["-DGBARECOMP_TOMLPP_INCLUDE_DIR=\(source.appending(path: ".deps/tomlplusplus").path)"]
+    }
+
+    /// Removes a build folder CMake set up with other tools (an earlier launcher used Homebrew's):
+    /// CMake can't switch tools in place.
+    func forgetOtherTools(_ build: URL) {
+        let cache = (try? String(contentsOf: build.appending(path: "CMakeCache.txt"), encoding: .utf8)) ?? ""
+        if !cache.isEmpty, !cache.contains("CMAKE_MAKE_PROGRAM:FILEPATH=\(tools.ninja.path)") {
+            try? FileManager.default.removeItem(at: build)
+        }
     }
 
     var recompiler: URL { generatorBuild.appending(path: "gba_recompile") }
 
     func buildGenerator(cancel: Shell.CancelFlag?, log: @escaping @Sendable (String) -> Void) async throws {
+        forgetOtherTools(generatorBuild)
         if FileManager.default.isExecutableFile(atPath: recompiler.path) { return }
         try await run(.generate, tools.cmake, ["-S", source.appending(path: "gbarecomp").path, "-B", generatorBuild.path] + commonCMake, cancel: cancel, log: log)
         try await run(.generate, tools.cmake, ["--build", generatorBuild.path, "--target", "gba_recompile", "--parallel", "\(jobs)"], cancel: cancel, log: log)
@@ -209,18 +225,43 @@ public struct GameBuilder: Sendable {
 
     func compile(cancel: Shell.CancelFlag?, progress: Progress) async throws {
         try FileManager.default.createDirectory(at: emptyBIOS, withIntermediateDirectories: true)
+        forgetOtherTools(gameBuild)
         try await run(.compile, tools.cmake, ["-S", source.path, "-B", gameBuild.path] + commonCMake + [
             "-DGBARECOMP_BIOS_IMPLEMENTATION=HLE",
             "-DGBARECOMP_GENERATED_BIOS_DIR=\(emptyBIOS.path)",
+            "-DCMAKE_PREFIX_PATH=\(tools.prefix.path)",
             "-DSDL2_INCLUDE_DIR=\(tools.sdl2Include.path)",
             "-DSDL2_LIBRARY=\(tools.sdl2Library.path)",
             "-DSDL2_DLL=\(tools.sdl2Library.path)",
+            // The game finds SDL2 next to itself, and nowhere else.
+            "-DCMAKE_SKIP_BUILD_RPATH=ON",
+            "-DCMAKE_EXE_LINKER_FLAGS=-Wl,-rpath,@executable_path",
         ], cancel: cancel, log: progress.line)
         try await run(.compile, tools.cmake, ["--build", gameBuild.path, "--target", BuildRecipe.executable, "--parallel", "\(jobs)"],
                       cancel: cancel, log: { line in
             if let counts = Self.ninjaProgress(line) { progress.compiled(counts.0, counts.1) }
             progress.line(line)
         })
+        let runtime = gameBuild.appending(path: Self.sdl2Runtime)
+        try? FileManager.default.removeItem(at: runtime)
+        try FileManager.default.copyItem(at: tools.sdl2Runtime, to: runtime)
+    }
+
+    /// The libraries a game executable loads, from `otool -L`'s output, that aren't macOS's or next to it.
+    public static func outsideLibraries(otool output: String) -> [String] {
+        output.split(separator: "\n").dropFirst().compactMap { line in
+            let path = line.trimmingCharacters(in: .whitespaces).components(separatedBy: " (").first ?? ""
+            let allowed = ["/usr/lib/", "/System/Library/", "@rpath/", "@executable_path/"]
+            return path.isEmpty || allowed.contains(where: path.hasPrefix) ? nil : path
+        }
+    }
+
+    /// The game must load only macOS's libraries and the SDL2 beside it, so it keeps working whatever
+    /// else is installed on this Mac.
+    func checkLinks() async throws {
+        let output = try await Shell.run("/usr/bin/otool", ["-L", gameBuild.appending(path: BuildRecipe.executable).path]).check()
+        let outside = Self.outsideLibraries(otool: output.text)
+        guard outside.isEmpty else { throw Failure.linksOutside(outside) }
     }
 
     /// "[12/138] Building CXX object ..." -> (12, 138).
@@ -249,7 +290,7 @@ public struct GameBuilder: Sendable {
     /// Runs one tool, every line to `log`; a failure keeps the last lines.
     func run(_ step: Step, _ tool: URL, _ arguments: [String], directory: URL? = nil, cancel: Shell.CancelFlag?,
              log: @escaping @Sendable (String) -> Void) async throws {
-        let environment = ["PATH": "\(tools.ninja.deletingLastPathComponent().path):\(Shell.standardPATH)"]
+        let environment = ["PATH": BuildTools.path(ninja: tools.ninja)]
         let tail = TailLines(keep: 6)
         let output = try await Shell.run(tool.path, arguments, options: Shell.Options(
             directory: directory ?? work, environment: environment, stdout: .discard, stderr: .merged,

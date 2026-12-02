@@ -63,6 +63,9 @@ nonisolated enum DataFolder {
     /// The game's sources and build files, one folder per recipe (S-003).
     static var builds: URL { url.appending(path: "Builds", directoryHint: .isDirectory) }
 
+    /// CMake, Ninja, and SDL2 and FreeType built from source (S-002), shared by every build.
+    static var tools: URL { url.appending(path: "Tools", directoryHint: .isDirectory) }
+
     /// One folder per profile: `<id>/game/` and `<id>/profile.json`.
     static var profiles: URL { url.appending(path: "Profiles", directoryHint: .isDirectory) }
 
@@ -127,8 +130,13 @@ extension GameBuilder.Failure {
     /// What the build page says under the step that failed.
     var message: String {
         switch self {
-        case .missingTools(let names):
-            String(localized: "This Mac needs \(names.formatted(.list(type: .and))) to build the game.")
+        case .missingTools:
+            String(localized: "Fusion Launcher Plus needs Apple's Command Line Tools to build the game.")
+        case .timedOut:
+            String(localized: "GitHub didn't answer. Check your connection. If a firewall such as LuLu or Little Snitch asks, allow Fusion Launcher Plus, then try again.")
+        case .damagedTool(let name): String(localized: "The download of \(name) was damaged. Try again.")
+        case .library(let name, _): String(localized: "Building \(name) failed. Show Log has the details.")
+        case .linksOutside: String(localized: "The game was built against libraries from outside macOS. Show Log has the details.")
         case .fetch: String(localized: "Unable to get the sources from GitHub. Check your connection, then try again.")
         case .wrongCommit(let name): String(localized: "GitHub sent a different version of \(name) than expected. Try again later.")
         case .patch(let name): String(localized: "Fusion Launcher Plus couldn't apply its change “\(name)” to the sources.")
@@ -167,11 +175,16 @@ extension AppModel {
             defer { romFile?.discard() }
             do {
                 let tools: GameBuilder.Toolchain
-                do { tools = try await Task.detached { try GameBuilder.Toolchain.locate() }.value } catch let failure as GameBuilder.Failure {
+                let buildLog = self.log
+                do {
+                    tools = try await BuildTools.prepare(recipe: recipe, folder: DataFolder.tools, cancel: cancel, log: { line in
+                        Task { @MainActor in buildLog.post(.debug, line, source: "Build") }
+                    })
+                } catch let failure as GameBuilder.Failure {
                     if case .missingTools(let names) = failure { install?.missingTools = names }
                     throw failure
                 }
-                log.post(.info, "Tools: \(tools.cmake.path), \(tools.ninja.path), SDL2 in \(tools.sdl2Library.deletingLastPathComponent().path)", source: "Build")
+                log.post(.info, "Tools: CMake \(recipe.cmake.version), Ninja \(recipe.ninja.version), libraries in \(tools.prefix.path)", source: "Build")
                 let prepared = try await GameLaunch.prepareROM(source.rom, root: DataFolder.runROM)
                 romFile = prepared
                 let work = DataFolder.builds.appending(path: recipe.version, directoryHint: .isDirectory)

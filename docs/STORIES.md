@@ -48,7 +48,7 @@ UX:
 - States: checking; missing; installing ("Finish the installation in the window macOS opened."); ready.
 - Words: "Install Command Line Tools", "Check Again"; help line: "Free from Apple, about 1 GB, installed once."
 - Access: the page's main button is the default; state changes announced.
-Status: todo
+Status: done (2026-12-02; SDL2 and FreeType are built from pinned source rather than shipped in the app)
 
 ### S-003 Build the game from my ROM
 As the player, Fusion Launcher Plus fetches the pinned sources, generates the game from my ROM and

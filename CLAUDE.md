@@ -49,4 +49,6 @@ story, read its version there, then port and rename rather than write new code. 
   ROM. The player's ROM is read where it is. A ROM in a .zip or .7z is unpacked into a private temp
   folder (mode 700) for the build or the run and deleted after; a plain .gba is passed in place.
   The build's generated sources stay in the builds folder on the player's Mac and are removed after.
-- Building needs Command Line Tools, CMake, Ninja and SDL2 (Homebrew for now, S-002).
+- Building needs only the Command Line Tools. `Kit/BuildTools.swift` downloads CMake and Ninja (SHA-256
+  pinned) and builds SDL2 and FreeType from pinned commits into `<data>/Tools/`. The game must load only
+  macOS's libraries and the SDL2 beside it (`GameBuilder.checkLinks`); never point a build at Homebrew.
