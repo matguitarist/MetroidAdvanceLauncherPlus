@@ -2,7 +2,7 @@ import MetroidAdvanceLauncherPlusKit
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// First run: pick the player's own Metroid Fusion ROM (S-001). The build starts from here (S-002).
+/// First run of a game: pick the player's own ROM (S-001, S-040). The build starts from here (S-002).
 /// Ported from AM2R Launcher Plus's WelcomePage.
 struct WelcomePage: View {
     @Environment(AppModel.self) private var model
@@ -15,10 +15,10 @@ struct WelcomePage: View {
         @Bindable var model = model
         VStack(spacing: Space.xxl) {
             VStack(spacing: Space.sm) {
-                Text("Play Metroid Fusion on This Mac")
+                Text("Play \(model.activeGame.name) on This Mac")
                     .font(.largeTitle.bold())
                     .multilineTextAlignment(.center)
-                Text("Metroid Advance Launcher Plus builds MetroidFusionRecomp, a native port of Metroid Fusion, on this Mac from your own ROM.")
+                Text("Metroid Advance Launcher Plus builds \(model.activeGame.port), a native port of \(model.activeGame.name), on this Mac from your own ROM.")
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: 440)
@@ -95,6 +95,8 @@ struct WelcomePage: View {
         case .ready:
             VStack(spacing: Space.sm) {
                 Button("Build Game") { model.startInstall() }
+                    .disabled(model.install != nil)
+                    .help(model.install != nil ? String(localized: "Wait for the other game to finish building.") : "")
                     .buttonStyle(.borderedProminent)
                     .controlSize(.large)
                     .keyboardShortcut(.defaultAction)
@@ -120,13 +122,13 @@ struct WelcomePage: View {
     private var isChecking: Bool { model.isCheckingROM }
 
     /// The result in three colors, each with its own symbol and words:
-    /// green, the supported ROM; yellow, Metroid Fusion that fails the check; red, not Metroid Fusion.
+    /// green, the supported ROM; yellow, one of the games but not the supported copy; red, neither game.
     private enum Verdict { case match, wrongCopy, notFusion }
 
     private var verdict: Verdict? {
         switch model.welcome {
         case .ready: .match
-        case .failed(let problem, _): problem.isFusion ? .wrongCopy : .notFusion
+        case .failed(let problem, _): problem.game != nil ? .wrongCopy : .notFusion
         case .empty, .checking: nil
         }
     }
@@ -162,7 +164,7 @@ struct WelcomePage: View {
         case .empty: String(localized: "Drop your ROM here, or choose it.")
         case .checking: String(localized: "Checking your ROM…")
         case .failed(let problem, _): problem.message
-        case .ready: String(localized: "\(SupportedROM.name) found")
+        case .ready: String(localized: "\(model.activeGame.romName) found")
         }
     }
 

@@ -45,6 +45,18 @@ private func read(_ url: URL) -> String? { try? String(contentsOf: url, encoding
     #expect(leftovers.isEmpty)
 }
 
+/// 2026-12-02: the ports write `<game>_usa.sav`, and restore refused any backup without a .srm.
+@Test(arguments: ["metroid_fusion_usa.sav", "metroid_zero_mission_usa.sav"])
+func restoreAcceptsThePortsOwnSaveFile(name: String) async throws {
+    let saves = try folder("Saves/one")
+    try write("samus", saves.appending(path: name))
+    let backups = saves.deletingLastPathComponent().appending(path: "Backups", directoryHint: .isDirectory)
+    let zip = try await SaveBackup.backup(saves: saves, into: backups, profileName: "Metroid")
+    try write("samus later", saves.appending(path: name))
+    try await SaveBackup.restore(zip, into: saves)
+    #expect(read(saves.appending(path: name)) == "samus")
+}
+
 @Test func restoreAcceptsAZippedSaveFolder() async throws {
     let dir = try folder("zipped")
     let original = dir.appending(path: "saves", directoryHint: .isDirectory)

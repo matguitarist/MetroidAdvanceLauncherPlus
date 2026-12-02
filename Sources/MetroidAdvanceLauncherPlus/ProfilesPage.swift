@@ -16,7 +16,7 @@ extension AppModel {
     }
 
     func rename(_ profile: Profile, to name: String) {
-        let clean = ProfileName.clean(name, fallback: String(localized: "Metroid Fusion"))
+        let clean = ProfileName.clean(name, fallback: profile.game.name)
         guard clean != profile.name else { return }
         log.post(.info, "Renamed \(profile.name) to \(clean)", source: "Profiles")
         profile.name = clean
@@ -114,6 +114,8 @@ struct ProfilesPage: View {
                     .fontWeight(profile.uuid == current ? .semibold : .regular)
                     .help(profile.uuid == current ? String(localized: "On the Play page") : "")
             }
+            TableColumn("Game") { Text($0.game.name) }
+                .width(min: 96, ideal: 150)
             TableColumn("Version") { Text(verbatim: $0.gameVersion) }
                 .width(min: 56, ideal: 64)
             TableColumn("Last Played") { Text(PlayStats.lastPlayed($0.lastPlayedAt)) }
@@ -128,11 +130,11 @@ struct ProfilesPage: View {
         } primaryAction: { ids in
             if let profile = profiles.first(where: { ids.contains($0.id) }) {
                 model.selection = profile.uuid
-                model.sidebar = .play
+                model.sidebar = SidebarItem(profile.game)
             }
         }
         .onChange(of: selected) { _, id in
-            if let profile = profiles.first(where: { $0.id == id }) { model.selection = profile.uuid }
+            if let profile = profiles.first(where: { $0.id == id }) { model.activeGame = profile.game; model.selection = profile.uuid }
         }
         .onAppear { selected = model.currentProfile?.id }
         .overlay {

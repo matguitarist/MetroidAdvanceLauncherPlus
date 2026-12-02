@@ -15,4 +15,15 @@ public enum Credits {
     public static let frameworkAuthor = "mstan"
     /// The Metroid Fusion decompilation the symbol names come from.
     public static let decomp = URL(string: "https://github.com/metroidret/mf")!
+
+    /// A game's port, by Zaxaerith, MIT (S-008, S-041).
+    public static func project(_ game: Game) -> URL { URL(string: "https://github.com/Zaxaerith/\(game.port)")! }
+    public static func license(_ game: Game) -> URL { URL(string: "https://github.com/Zaxaerith/\(game.port)/blob/main/LICENSE")! }
+    /// The decompilation each port credits for its symbols and memory layout.
+    public static func decomp(_ game: Game) -> URL {
+        switch game {
+        case .fusion: decomp
+        case .zeroMission: URL(string: "https://github.com/metroidret/mzm")!
+        }
+    }
 }

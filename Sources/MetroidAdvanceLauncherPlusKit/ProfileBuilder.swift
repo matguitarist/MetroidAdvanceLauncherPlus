@@ -6,11 +6,8 @@ import Foundation
 /// Only the executable, the libraries beside it (SDL2) and its `assets/` are copied; the build folder with the
 /// generated code stays behind.
 public enum ProfileBuilder {
-    /// The game's executable, at the top of the game folder.
-    public static let executable = BuildRecipe.executable
-
     public enum Failure: Error, Equatable, Sendable {
-        /// No MetroidFusionRecomp in the build folder.
+        /// No game executable in the build folder.
         case missingExecutable
         /// Copying the files into place failed (disk full, permissions).
         case copyFailed(String)
@@ -23,8 +20,11 @@ public enum ProfileBuilder {
         public var installedAt: Date
         /// The ROM the game was built from.
         public var romSHA1: String
+        /// The game; absent in profiles made before Zero Mission (S-042), which are Fusion.
+        public var game: Game?
 
-        public init(version: String, installedAt: Date = .now, romSHA1: String) {
+        public init(game: Game? = nil, version: String, installedAt: Date = .now, romSHA1: String) {
+            self.game = game
             self.version = version
             self.installedAt = installedAt
             self.romSHA1 = romSHA1
@@ -48,7 +48,7 @@ public enum ProfileBuilder {
     /// Copies the built game in `build` (the executable and `assets/`) into `profile/game/` and writes
     /// `profile/profile.json`. `profile` is replaced only once the new game folder is complete.
     @discardableResult
-    public static func install(build: URL, profile: URL, info: Info) throws(Failure) -> URL {
+    public static func install(build: URL, executable: String, profile: URL, info: Info) throws(Failure) -> URL {
         let fm = FileManager.default
         let binary = build.appending(path: executable)
         guard fm.isExecutableFile(atPath: binary.path) else { throw .missingExecutable }

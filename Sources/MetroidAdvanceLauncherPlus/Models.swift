@@ -3,7 +3,7 @@ import Foundation
 import SwiftData
 import MetroidAdvanceLauncherPlusKit
 
-/// One built, playable copy of MetroidFusionRecomp with its own saves and settings (S-004).
+/// One built, playable copy of a game's port with its own saves and settings (S-004, S-042).
 /// Same shape as SM Launcher Plus's Profile.
 @Model
 final class Profile {
@@ -16,18 +16,23 @@ final class Profile {
     var playTime: Double = 0
     /// A stable id for folders and links.
     var uuid: UUID = UUID()
+    /// `Game.rawValue`. Profiles from before Zero Mission are Fusion (S-042).
+    var gameRaw: String = Game.fusion.rawValue
 
-    init(name: String, gameVersion: String) {
+    init(name: String, gameVersion: String, game: Game = .fusion) {
         self.name = name
         self.gameVersion = gameVersion
+        gameRaw = game.rawValue
     }
+
+    var game: Game { Game(rawValue: gameRaw) ?? .fusion }
 
     /// `<data folder>/Profiles/<uuid>/`: the game in `game/`, and `profile.json`.
     var folder: URL { DataFolder.profiles.appending(path: uuid.uuidString, directoryHint: .isDirectory) }
     var gameFolder: URL { folder.appending(path: "game", directoryHint: .isDirectory) }
-    var executable: URL { gameFolder.appending(path: ProfileBuilder.executable) }
+    var executable: URL { gameFolder.appending(path: game.port) }
     /// The battery save the game reads and writes (`--save`).
-    var saveFile: URL { gameFolder.appending(path: "saves/metroid_fusion_usa.sav") }
+    var saveFile: URL { gameFolder.appending(path: "saves/\(game.saveFileName)") }
 }
 
 /// The player's own ROM, checked and remembered where it is (S-001). Never copied.
@@ -41,8 +46,11 @@ final class RomSource {
     var member: String
     var sha1: String
     var checkedAt: Date = Date.now
+    /// `Game.rawValue`: each game keeps its own ROM (S-040).
+    var gameRaw: String = Game.fusion.rawValue
 
     init(rom: ROMCheck.ROM) {
+        gameRaw = rom.game.rawValue
         path = rom.url.path
         bookmark = try? rom.url.bookmarkData(options: .minimalBookmark)
         kindRaw = rom.kind.rawValue
@@ -60,6 +68,9 @@ final class RomSource {
     }
 
     var name: String { url.lastPathComponent }
+    var game: Game { Game(rawValue: gameRaw) ?? .fusion }
+    /// The checked ROM, for preparing a run or a build.
+    var rom: ROMCheck.ROM { ROMCheck.ROM(url: url, game: game, kind: ROMCheck.Kind(rawValue: kindRaw) ?? .file, member: member, sha1: sha1) }
 }
 
 extension FolderMove.Failure {
@@ -96,10 +107,10 @@ extension ROMCheck.Problem {
         case .notROM: String(localized: "This isn't a Game Boy Advance ROM. Choose a .gba, .zip or .7z file.")
         case .unreadable: String(localized: "Unable to read this file. It may be damaged.")
         case .zipWithoutROM: String(localized: "This archive has no .gba file in it.")
-        case .zipWithSeveralROMs: String(localized: "This archive holds more than one ROM. Choose the Metroid Fusion one on its own.")
+        case .zipWithSeveralROMs: String(localized: "This archive holds more than one ROM. Choose a zip with only the game's ROM.")
         case .wrongSize: String(localized: "This file is the wrong size for a Game Boy Advance ROM.")
-        case .otherGame(let title): String(localized: "This is the ROM of “\(title)”, not Metroid Fusion.")
-        case .otherVersion: String(localized: "This ROM isn't the supported version. Metroid Advance Launcher Plus needs Metroid Fusion (USA).")
+        case .otherGame(let title): String(localized: "This is the ROM of “\(title)”, not Metroid Fusion or Metroid Zero Mission.")
+        case .otherVersion(let game): String(localized: "This ROM isn't the supported version. Metroid Advance Launcher Plus needs \(game.romName).")
         case .patched: String(localized: "This ROM has been patched. Use an unmodified copy.")
         }
     }

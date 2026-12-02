@@ -161,8 +161,10 @@ struct AboutSection: View {
     var body: some View {
         Section {
             LabeledContent("Metroid Advance Launcher Plus", value: UpdateSettings.version)
-            LabeledContent(Credits.gameName) {
-                Text(model.currentProfile.map { String(localized: "Built \($0.gameVersion)") } ?? String(localized: "Not built yet"))
+            ForEach(Game.allCases) { game in
+                LabeledContent(game.port) {
+                    Text(model.newestProfile(of: game).map { String(localized: "Built \($0.gameVersion)") } ?? String(localized: "Not built yet"))
+                }
             }
             LabeledContent("Made by") {
                 Text(verbatim: "\(Credits.gameAuthor), on gbarecomp by \(Credits.frameworkAuthor)")
@@ -170,36 +172,39 @@ struct AboutSection: View {
             LabeledContent("License") {
                 Link(Credits.frameworkLicenseName, destination: Credits.frameworkLicense)
             }
-            HStack {
-                Link("Game Project", destination: Credits.project)
-                Spacer()
-                Link("gbarecomp Framework", destination: Credits.framework)
-                Spacer()
-                Link("Metroid Fusion Decomp", destination: Credits.decomp)
+            ForEach(Game.allCases) { game in
+                HStack {
+                    Link(game.port, destination: Credits.project(game))
+                    Spacer()
+                    Link("\(game.name) Decomp", destination: Credits.decomp(game))
+                }
             }
+            Link("gbarecomp Framework", destination: Credits.framework)
         } header: {
             Text("About")
         } footer: {
-            Text("Metroid Advance Launcher Plus ships no game files. It builds MetroidFusionRecomp on this Mac from your own ROM, which stays where it is. Unofficial: not affiliated with Nintendo or the game's authors.")
+            Text("Metroid Advance Launcher Plus ships no game files. It builds each game on this Mac from your own ROM, which stays where it is. Unofficial: not affiliated with Nintendo or the games' authors.")
         }
     }
 }
 
-/// The About panel's credits (S-008), with links to the game, its framework and their licenses.
+/// The About panel's credits (S-008), with links to each game, their framework and their licenses.
 enum AboutCredits {
-    @MainActor static func credits(gameVersion: String?) -> [AboutPanel.Credit] {
-        let built = gameVersion.map { String(localized: "\(Credits.gameName) built from recipe \($0)") } ?? String(localized: "\(Credits.gameName) not built yet")
+    @MainActor static func credits(versions: [Game: String]) -> [AboutPanel.Credit] {
+        let built = Game.allCases.map { game in
+            versions[game].map { String(localized: "\(game.port) built from recipe \($0)") } ?? String(localized: "\(game.port) not built yet")
+        }.joined(separator: "\n")
         return [
-            .text(built + "\n" + String(localized: "The game is by \(Credits.gameAuthor), built on ") + "gbarecomp by \(Credits.frameworkAuthor)."),
-            .links([(Credits.gameName, Credits.project), ("MIT", Credits.license), ("gbarecomp", Credits.framework),
-                    (Credits.frameworkLicenseName, Credits.frameworkLicense)]),
-            .text(String(localized: "Metroid Advance Launcher Plus ships no game files. Your ROM stays where it is.")),
+            .text(built + "\n" + String(localized: "The games are by \(Credits.gameAuthor), built on ") + "gbarecomp by \(Credits.frameworkAuthor)."),
+            .links(Game.allCases.flatMap { [($0.port, Credits.project($0)), ("MIT", Credits.license($0))] }
+                   + [("gbarecomp", Credits.framework), (Credits.frameworkLicenseName, Credits.frameworkLicense)]),
+            .text(String(localized: "Metroid Advance Launcher Plus ships no game files. Your ROMs stay where they are.")),
         ]
     }
 
-    @MainActor static func make(gameVersion: String?) -> NSAttributedString { AboutPanel.text(credits(gameVersion: gameVersion)) }
+    @MainActor static func make(versions: [Game: String]) -> NSAttributedString { AboutPanel.text(credits(versions: versions)) }
 
-    @MainActor static func show(gameVersion: String?) { AboutPanel.show(credits(gameVersion: gameVersion)) }
+    @MainActor static func show(versions: [Game: String]) { AboutPanel.show(credits(versions: versions)) }
 }
 
 /// Settings > Updates: Sparkle's automatic checks.

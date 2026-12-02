@@ -28,14 +28,14 @@ enum Snapshot {
             let welcomeStates: [(String, WelcomeState)] = [
                 ("welcome", .empty),
                 ("welcome-checking", .checking("Metroid Fusion (USA).zip")),
-                ("welcome-error", .failed(.patched, "Metroid Fusion (USA).gba")),
+                ("welcome-error", .failed(.patched(.fusion), "Metroid Fusion (USA).gba")),
                 ("welcome-wrong", .failed(.otherGame("ZELDA"), "Zelda.gba")),
                 ("welcome-ready", .ready),
             ]
             let savedWelcome = model.welcome
             for (name, state) in welcomeStates {
                 await run.shoot(name, settle: .seconds(0.8)) {
-                    model.sidebar = .play
+                    model.sidebar = .fusion
                     model.forceWelcome = true
                     model.welcome = state
                 }
@@ -58,7 +58,7 @@ enum Snapshot {
             ready.finishedName = "Metroid Fusion"
             for (name, state) in [("build-progress", compiling), ("build-tools", tools), ("build-failed", failed), ("build-ready", ready)] {
                 await run.shoot(name, settle: .seconds(0.8)) {
-                    model.sidebar = .play
+                    model.sidebar = .fusion
                     model.install = state
                 }
             }
@@ -66,7 +66,7 @@ enum Snapshot {
             // S-007: the failure banner, then the log sheet over it.
             if let profile = model.currentProfile, run.wantsAny(["play-failed", "log-sheet"]) {
                 let log = SeedData.gameLog()
-                model.sidebar = .play
+                model.sidebar = .fusion
                 model.lastGameFailure = GameFailure(profile: profile.uuid, log: log, status: 134, pid: 1, gameFolder: profile.gameFolder, newCrashFiles: [])
                 await run.shoot("play-failed", settle: .seconds(0.8))
                 if run.wants("log-sheet") {
@@ -91,7 +91,7 @@ enum Snapshot {
                     _ = try? await SaveBackup.backup(saves: saves, into: folder, profileName: profile.name, label: String(localized: "before restore"), date: date)
                     _ = try? await SaveBackup.backup(saves: saves, into: folder, profileName: profile.name)
                 }
-                model.sidebar = .play
+                model.sidebar = .fusion
                 model.backupsFor = profile
                 model.backupMessage = String(localized: "Backed up as \(SaveBackup.list(in: folder).first?.name ?? "").")
                 await run.forEachAppearance { look in
@@ -108,11 +108,11 @@ enum Snapshot {
             }, hide: { model.profileMessage = nil })
             // Play states (S-005): the game isn't started, only what the page shows.
             await run.shoot("play-running", settle: .seconds(0.8), show: {
-                model.sidebar = .play
+                model.sidebar = .fusion
                 model.playStartedAt = Date.now.addingTimeInterval(-754)
             }, hide: { model.playStartedAt = nil })
             await run.shoot("play-rom-missing", settle: .seconds(0.8), show: {
-                model.sidebar = .play
+                model.sidebar = .fusion
                 model.playFailure = .rom(.missing)
             }, hide: { model.playFailure = nil })
             // The app's own What's New.

@@ -13,15 +13,23 @@ struct ContentView: View {
         @Bindable var model = model
         NavigationSplitView {
             List(selection: $model.sidebar) {
-                ForEach(SidebarItem.allCases) { item in
-                    Label(item.title, systemImage: item.symbol).tag(item)
+                Section("Games") {
+                    ForEach(SidebarItem.games) { item in
+                        Label(item.title, systemImage: item.symbol).tag(item)
+                    }
+                }
+                Section {
+                    ForEach(SidebarItem.others) { item in
+                        Label(item.title, systemImage: item.symbol).tag(item)
+                    }
                 }
             }
             .navigationSplitViewColumnWidth(min: 180, ideal: 200)
         } detail: {
             Group {
-                switch model.sidebar ?? .play {
-                case .play: PlayPage()
+                switch model.sidebar ?? .fusion {
+                case .fusion: PlayPage(game: .fusion)
+                case .zeroMission: PlayPage(game: .zeroMission)
                 case .profiles: ProfilesPage()
                 case .log: LogPage()
                 }
@@ -40,14 +48,37 @@ struct ContentView: View {
 }
 
 /// The sidebar. Snapshot mode walks through every case; rawValue names the PNG.
+/// "play" stays Fusion's page name, as before Zero Mission.
 enum SidebarItem: String, CaseIterable, Identifiable {
-    case play, profiles, log
+    case fusion = "play"
+    case zeroMission = "play-zero-mission"
+    case profiles, log
 
     var id: String { rawValue }
 
+    init(_ game: Game) {
+        switch game {
+        case .fusion: self = .fusion
+        case .zeroMission: self = .zeroMission
+        }
+    }
+
+    /// The game whose Play page this is.
+    var game: Game? {
+        switch self {
+        case .fusion: .fusion
+        case .zeroMission: .zeroMission
+        case .profiles, .log: nil
+        }
+    }
+
+    static var games: [SidebarItem] { allCases.filter { $0.game != nil } }
+    static var others: [SidebarItem] { allCases.filter { $0.game == nil } }
+
     var title: String {
         switch self {
-        case .play: String(localized: "Play")
+        case .fusion: Game.fusion.name
+        case .zeroMission: Game.zeroMission.name
         case .profiles: String(localized: "Profiles")
         case .log: String(localized: "Log")
         }
@@ -55,30 +86,31 @@ enum SidebarItem: String, CaseIterable, Identifiable {
 
     var symbol: String {
         switch self {
-        case .play: "play.fill"
+        case .fusion, .zeroMission: "play.fill"
         case .profiles: "square.stack"
         case .log: "doc.text.magnifyingglass"
         }
     }
 }
 
-/// The Play page: the welcome page until a game is built, the build progress while it builds.
+/// A game's Play page: the welcome page until it's built, the build progress while it builds (S-042).
 struct PlayPage: View {
     @Environment(AppModel.self) private var model
+    let game: Game
     // Read so the page redraws when a profile is added.
     @Query private var profiles: [Profile]
 
     var body: some View {
         Group {
-            if let install = model.install {
+            if let install = model.install, install.game == game {
                 InstallPage(state: install)
-            } else if !model.forceWelcome, !profiles.isEmpty, let profile = model.currentProfile {
+            } else if !model.forceWelcome, profiles.contains(where: { $0.game == game }), let profile = model.currentProfile {
                 ProfileSummary(profile: profile)
             } else {
                 WelcomePage()
             }
         }
-        .navigationTitle("Play")
+        .navigationTitle(game.name)
     }
 }
 
@@ -94,7 +126,7 @@ struct ProfileSummary: View {
                 Text(profile.name)
                     .font(.largeTitle.bold())
                     .accessibilityAddTraits(.isHeader)
-                Text("MetroidFusionRecomp, built \(profile.gameVersion)")
+                Text("\(profile.game.port), built \(profile.gameVersion)")
                     .foregroundStyle(.secondary)
             }
             playControls
@@ -160,7 +192,7 @@ struct ProfileSummary: View {
                 .buttonStyle(.borderedProminent)
                 .controlSize(.extraLarge)
                 .keyboardShortcut(.defaultAction)
-                .help("Start Metroid Fusion (⌘R)")
+                .help("Start \(profile.game.name) (⌘R)")
         }
     }
 }
@@ -246,12 +278,20 @@ struct LogPage: View {
 enum SeedData {
     static func addIfRequested(model: AppModel) {
         guard TestRun.isSeeded() else { return }
-        if model.rom == nil {
-            let url = URL(fileURLWithPath: "/Users/Shared/ROMs/Metroid Fusion (USA).zip")
-            model.context.insert(RomSource(rom: ROMCheck.ROM(url: url, kind: .zip, member: SupportedROM.fileName, sha1: SupportedROM.sha1)))
+        for game in Game.allCases where model.rom(for: game) == nil {
+            let url = URL(fileURLWithPath: "/Users/Shared/ROMs/\(game.romName).zip")
+            model.context.insert(RomSource(rom: ROMCheck.ROM(url: url, game: game, kind: .zip, member: game.fileName, sha1: game.sha1)))
             try? model.context.save()
         }
-        if model.currentProfile == nil {
+        if !model.profiles.contains(where: { $0.game == .zeroMission }) {
+            let profile = Profile(name: "Metroid Zero Mission", gameVersion: "2026.12.02", game: .zeroMission)
+            profile.installedAt = Date(timeIntervalSince1970: 1_795_200_000)
+            profile.lastPlayedAt = Date.now.addingTimeInterval(-26 * 3600)
+            profile.playTime = 3720
+            model.context.insert(profile)
+            try? model.context.save()
+        }
+        if !model.profiles.contains(where: { $0.game == .fusion }) {
             let profile = Profile(name: "Metroid Fusion", gameVersion: "2026.12.02")
             profile.installedAt = Date(timeIntervalSince1970: 1_795_100_000)
             profile.lastPlayedAt = Date.now.addingTimeInterval(-2 * 3600)
@@ -259,7 +299,7 @@ enum SeedData {
             model.context.insert(profile)
             try? model.context.save()
         }
-        if model.profiles.count == 1 {
+        if model.profiles.count == 2 {
             let practice = Profile(name: "Practice", gameVersion: "2026.12.02")
             practice.installedAt = Date(timeIntervalSince1970: 1_794_500_000)
             practice.lastPlayedAt = Date.now.addingTimeInterval(-5 * 86400)

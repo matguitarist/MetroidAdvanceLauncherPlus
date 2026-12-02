@@ -2,11 +2,11 @@ import Foundation
 import ProcessKit
 import Synchronization
 
-/// Builds MetroidFusionRecomp from the player's ROM on this Mac (S-003): fetches the recipe's sources,
+/// Builds a game's port (`recipe.game`) from the player's ROM on this Mac (S-003): fetches the recipe's sources,
 /// applies our patches, generates the game's code from the ROM with gbarecomp's `gba_recompile`, and
 /// compiles it with CMake and Ninja. Nothing leaves the Mac; the generated code stays in `work`.
 ///
-/// Folders, all under `work` (`<data>/Builds/<recipe version>/`):
+/// Folders, all under `work` (`<builds>/<game>-<recipe version>/`):
 /// - `source/`     the title with its sources inside, kept for the next build of the same recipe
 /// - `generator/`  the `gba_recompile` build, kept too
 /// - `game/`       the game's build; holds code generated from the ROM, removed by `cleanUp`
@@ -107,13 +107,21 @@ public struct GameBuilder: Sendable {
         }
     }
 
-    /// Runs every step and returns the folder holding the built game (`MetroidFusionRecomp` and `assets/`).
+    /// Runs every step and returns the folder holding the built game (its executable and `assets/`).
     /// `rom` must be a plain .gba file (`GameLaunch.prepareROM` gives one).
     public func build(rom: URL, cancel: Shell.CancelFlag? = nil, progress: Progress = Progress()) async throws -> URL {
         guard !work.path.contains(" ") else { throw Failure.pathWithSpace(work.path) }
         progress.step(.sources)
         try await fetchSources(cancel: cancel, log: progress.line)
         try await applyPatches(log: progress.line)
+
+        // Zero Mission's CMake reads the ROM from the title's folder: a link, never a copy, gone after the build.
+        let romLink = source.appending(path: recipe.game.fileName)
+        if recipe.romInSource {
+            try? FileManager.default.removeItem(at: romLink)
+            try FileManager.default.createSymbolicLink(at: romLink, withDestinationURL: rom)
+        }
+        defer { if recipe.romInSource { try? FileManager.default.removeItem(at: romLink) } }
 
         progress.step(.generate)
         try await buildGenerator(cancel: cancel, log: progress.line)
@@ -216,20 +224,15 @@ public struct GameBuilder: Sendable {
     func generate(rom: URL, cancel: Shell.CancelFlag?, log: @escaping @Sendable (String) -> Void) async throws {
         let cart = source.appending(path: "generated/cart", directoryHint: .isDirectory)
         try? FileManager.default.removeItem(at: cart)
-        let symbols = source.appending(path: "symbols", directoryHint: .isDirectory)
-        try await run(.generate, recompiler, [
-            "--rom", rom.path, "--config", source.appending(path: "game.toml").path,
-            "--config", symbols.appending(path: "AMTE_symbols.toml").path,
-            "--symbols", symbols.appending(path: "imported_symbols.tsv").path,
-            "--data-symbols", symbols.appending(path: "imported_data_symbols.tsv").path,
-            "--out", cart.path, "--max-functions", "65536",
-        ], directory: source, cancel: cancel, log: log)
+        try await run(.generate, recompiler, ["--rom", rom.path] + recipe.generatorArguments + ["--out", cart.path, "--max-functions", "65536"],
+                      directory: source, cancel: cancel, log: log)
     }
 
     func compile(cancel: Shell.CancelFlag?, progress: Progress) async throws {
         try FileManager.default.createDirectory(at: emptyBIOS, withIntermediateDirectories: true)
         forgetOtherTools(gameBuild)
         try await run(.compile, tools.cmake, ["-S", source.path, "-B", gameBuild.path] + commonCMake + [
+            "-DGBARECOMP_ROOT=\(source.appending(path: "gbarecomp").path)",
             "-DGBARECOMP_BIOS_IMPLEMENTATION=HLE",
             "-DGBARECOMP_GENERATED_BIOS_DIR=\(emptyBIOS.path)",
             "-DCMAKE_PREFIX_PATH=\(tools.prefix.path)",
@@ -238,9 +241,10 @@ public struct GameBuilder: Sendable {
             "-DSDL2_DLL=\(tools.sdl2Library.path)",
             // The game finds SDL2 next to itself, and nowhere else.
             "-DCMAKE_SKIP_BUILD_RPATH=ON",
-            "-DCMAKE_EXE_LINKER_FLAGS=-Wl,-rpath,@executable_path",
+            // FreeType is static and uses macOS's zlib; Fusion's CMake links it, Zero Mission's doesn't.
+            "-DCMAKE_EXE_LINKER_FLAGS=-Wl,-rpath,@executable_path -lz",
         ], cancel: cancel, log: progress.line)
-        try await run(.compile, tools.cmake, ["--build", gameBuild.path, "--target", BuildRecipe.executable, "--parallel", "\(jobs)"],
+        try await run(.compile, tools.cmake, ["--build", gameBuild.path, "--target", recipe.executable, "--parallel", "\(jobs)"],
                       cancel: cancel, log: { line in
             if let counts = Self.ninjaProgress(line) { progress.compiled(counts.0, counts.1) }
             progress.line(line)
@@ -262,7 +266,7 @@ public struct GameBuilder: Sendable {
     /// The game must load only macOS's libraries and the SDL2 beside it, so it keeps working whatever
     /// else is installed on this Mac.
     func checkLinks() async throws {
-        let output = try await Shell.run("/usr/bin/otool", ["-L", gameBuild.appending(path: BuildRecipe.executable).path]).check()
+        let output = try await Shell.run("/usr/bin/otool", ["-L", gameBuild.appending(path: recipe.executable).path]).check()
         let outside = Self.outsideLibraries(otool: output.text)
         guard outside.isEmpty else { throw Failure.linksOutside(outside) }
     }
@@ -281,7 +285,7 @@ public struct GameBuilder: Sendable {
         try? FileManager.default.removeItem(at: scratch)
         try FileManager.default.createDirectory(at: scratch, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: scratch) }
-        let output = try await Shell.run(gameBuild.appending(path: BuildRecipe.executable).path,
+        let output = try await Shell.run(gameBuild.appending(path: recipe.executable).path,
                                          GameLaunch.arguments(rom: rom, save: scratch.appending(path: "smoke.sav"), extra: ["--no-window", "--frames", "600"]),
                                          options: Shell.Options(directory: scratch, stderr: .merged, timeout: .seconds(120), cancel: cancel,
                                                                 onLine: { line in if line.contains("coverage") { log(line) } }))

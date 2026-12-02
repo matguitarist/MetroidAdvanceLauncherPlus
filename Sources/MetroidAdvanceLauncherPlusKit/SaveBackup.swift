@@ -53,9 +53,9 @@ public enum SaveBackup {
         }
     }
 
-    /// The game writes its battery save as save.srm (and keeps save.srm.bak) in `saves/`.
+    /// The ports write their battery save as `<game>_usa.sav` in `saves/`; other emulators' `.srm` is accepted too.
     static func isSaveFolder(_ folder: URL) -> Bool {
         let names = ((try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []).map { $0.lowercased() }
-        return names.contains { $0.hasSuffix(".srm") || $0.hasSuffix(".srm.bak") }
+        return names.contains { $0.hasSuffix(".sav") || $0.hasSuffix(".srm") || $0.hasSuffix(".srm.bak") }
     }
 }

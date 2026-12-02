@@ -19,7 +19,7 @@ import Testing
             try Data(path.utf8).write(to: file)
         }
         if executable {
-            let game = build.appending(path: ProfileBuilder.executable)
+            let game = build.appending(path: Game.fusion.port)
             try Data("#!/bin/sh\necho game\n".utf8).write(to: game)
             try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: game.path)
         }
@@ -31,12 +31,12 @@ import Testing
         defer { try? FileManager.default.removeItem(at: folder) }
         let build = try Self.makeBuild(in: folder)
         let profile = folder.appending(path: "Profiles/A", directoryHint: .isDirectory)
-        let info = ProfileBuilder.Info(version: "2026.12.02", installedAt: Date(timeIntervalSince1970: 1_796_000_000), romSHA1: SupportedROM.sha1)
-        let game = try ProfileBuilder.install(build: build, profile: profile, info: info)
+        let info = ProfileBuilder.Info(version: "2026.12.02", installedAt: Date(timeIntervalSince1970: 1_796_000_000), romSHA1: Game.fusion.sha1)
+        let game = try ProfileBuilder.install(build: build, executable: Game.fusion.port, profile: profile, info: info)
         let files = Set(FileManager.default.subpaths(atPath: game.path) ?? [])
-        #expect(files.isSuperset(of: [ProfileBuilder.executable, "libSDL2-2.0.0.dylib", "assets/fonts/ui.ttf", "assets/img/logo.png", "saves"]))
+        #expect(files.isSuperset(of: [Game.fusion.port, "libSDL2-2.0.0.dylib", "assets/fonts/ui.ttf", "assets/img/logo.png", "saves"]))
         #expect(!files.contains("CMakeCache.txt") && !files.contains { $0.hasPrefix("CMakeFiles") })
-        #expect(FileManager.default.isExecutableFile(atPath: game.appending(path: ProfileBuilder.executable).path))
+        #expect(FileManager.default.isExecutableFile(atPath: game.appending(path: Game.fusion.port).path))
         #expect(ProfileBuilder.Info.read(from: profile) == info)
         #expect(!FileManager.default.fileExists(atPath: folder.appending(path: "Profiles/A.partial").path))
     }
@@ -47,7 +47,7 @@ import Testing
         let build = try Self.makeBuild(in: folder, executable: false)
         let profile = folder.appending(path: "Profiles/A", directoryHint: .isDirectory)
         #expect(throws: ProfileBuilder.Failure.missingExecutable) {
-            try ProfileBuilder.install(build: build, profile: profile, info: ProfileBuilder.Info(version: "x", romSHA1: ""))
+            try ProfileBuilder.install(build: build, executable: Game.fusion.port, profile: profile, info: ProfileBuilder.Info(version: "x", romSHA1: ""))
         }
         #expect(!FileManager.default.fileExists(atPath: profile.path))
     }

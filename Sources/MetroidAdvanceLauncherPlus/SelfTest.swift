@@ -31,7 +31,7 @@ extension SelfTest {
             let folder = URL(fileURLWithPath: "/tmp/MetroidAdvanceLauncherPlus-self-roms", isDirectory: true)
             try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             let fake = folder.appending(path: "Metroid Fusion.gba")
-            try? Data(repeating: 0, count: SupportedROM.size).write(to: fake)
+            try? Data(repeating: 0, count: Game.fusion.size).write(to: fake)
             check("the welcome page starts empty", model.welcome == .empty, "\(model.welcome)")
             await model.choose(fake)
             check("a file that isn't a ROM is refused with its reason", model.welcome == .failed(.notROM, fake.lastPathComponent), "\(model.welcome)")
@@ -39,18 +39,6 @@ extension SelfTest {
             try? await Task.sleep(for: .milliseconds(300))  // the log hands lines to the viewer in batches
             check("the refusal is in the log", model.log.entries.contains { $0.source == "ROM" && $0.level == .warning })
             try? FileManager.default.removeItem(at: folder)
-            let real = ProcessInfo.processInfo.environment["FUSION_ROM_PATH"]
-            if let real {
-                let before = Self.dataFiles()
-                await model.choose(URL(fileURLWithPath: real))
-                check("the player's ROM is accepted", model.welcome == .ready, "\(model.welcome)")
-                check("the ROM is kept with its bookmark", model.rom?.bookmark != nil && model.rom?.url.path == real)
-                check("the ROM is still chosen after a restart",
-                      AppModel(container: model.container).welcome == .ready && AppModel(container: model.container).rom?.path == real)
-                check("the ROM is never copied", Self.dataFiles() == before)
-            } else {
-                skip("the player's ROM: set FUSION_ROM_PATH to check it")
-            }
 
             // S-002: the build tools.
             if GameBuilder.Toolchain.hasCommandLineTools() {
@@ -58,52 +46,28 @@ extension SelfTest {
             } else {
                 skip("this Mac has no Command Line Tools")
             }
-            check("the bundled recipe pins every source to a full commit",
-                  BuildRecipe.bundled.sources.allSatisfy { $0.commit.count == 40 } && BuildRecipe.bundled.title.name == "MetroidFusionRecomp")
-
-            // S-003 and S-004: building the game, when asked (it takes a minute or two).
-            if real != nil, ProcessInfo.processInfo.environment["APP_SELFTEST_BUILD"] == "1" {
-                model.startInstall()
-                await Self.waitForInstall(model)
-                let profiles = (try? model.context.fetch(FetchDescriptor<Profile>())) ?? []
-                check("the build adds one profile named Metroid Fusion",
-                      profiles.count == 1 && profiles.first?.name == String(localized: "Metroid Fusion"),
-                      model.install?.failure ?? "\(profiles.map(\.name))")
-                if let profile = profiles.first {
-                    let info = ProfileBuilder.Info.read(from: profile.folder)
-                    check("profile.json records the recipe and the ROM",
-                          info?.version == BuildRecipe.bundled.version && info?.romSHA1 == SupportedROM.sha1)
-                    check("the game is in the profile, with no quarantine flag",
-                          FileManager.default.isExecutableFile(atPath: profile.executable.path) && !ProfileBuilder.isQuarantined(profile.executable))
-                    let links = (try? Shell.runSync("/usr/bin/otool", ["-L", profile.executable.path]).text) ?? ""
-                    check("the game loads only macOS's libraries and its own SDL2, never Homebrew's",
-                          GameBuilder.outsideLibraries(otool: links).isEmpty && links.contains("@rpath/\(GameBuilder.sdl2Runtime)")
-                          && FileManager.default.fileExists(atPath: profile.gameFolder.appending(path: GameBuilder.sdl2Runtime).path), links)
-                    check("CMake, Ninja and the libraries are kept in Tools for the next build",
-                          BuildTools.toolState(BuildRecipe.cmake, in: DataFolder.tools) == .ready && BuildTools.toolState(BuildRecipe.ninja, in: DataFolder.tools) == .ready
-                          && FileManager.default.fileExists(atPath: DataFolder.tools.appending(path: "libs-\(BuildRecipe.bundled.librariesKey)/.complete").path))
-                    let work = DataFolder.builds.appending(path: BuildRecipe.bundled.version, directoryHint: .isDirectory)
-                    check("the code generated from the ROM is removed after the build",
-                          !FileManager.default.fileExists(atPath: work.appending(path: "source/generated").path)
-                          && !FileManager.default.fileExists(atPath: work.appending(path: "game").path))
-                    check("the ROM's temporary copy is gone", Self.files(in: DataFolder.runROM).isEmpty, "\(Self.files(in: DataFolder.runROM))")
-                    await checkPlay(model)
-                }
-                model.cancelInstall()  // a failed build keeps its page open until Cancel
-                check("closing the build page clears it", model.install == nil)
-            } else {
-                skip("building the game: set FUSION_ROM_PATH and APP_SELFTEST_BUILD=1")
+            for game in Game.allCases {
+                check("\(game.name)'s recipe pins every source to a full commit",
+                      game.recipe.sources.allSatisfy { $0.commit.count == 40 } && game.recipe.title.name == game.port && game.recipe.game == game)
             }
 
+            // S-001, S-040, S-003, S-004 for each game whose ROM is given.
+            for game in Game.allCases {
+                await checkGame(game, model: model)
+            }
+            model.sidebar = .fusion
+
             // S-008: About credits the game, the framework, and their licenses.
-            let about = AboutCredits.make(gameVersion: "2026.12.02")
+            let about = AboutCredits.make(versions: [.fusion: "2026.12.02"])
             var links = Set<URL>()
             about.enumerateAttribute(.link, in: NSRange(location: 0, length: about.length)) { value, _, _ in
                 if let url = value as? URL { links.insert(url) }
             }
-            check("About shows the recipe", about.string.contains("2026.12.02"), about.string)
-            check("About links to the game, gbarecomp and their licenses",
-                  links == [Credits.project, Credits.license, Credits.framework, Credits.frameworkLicense], "\(links)")
+            check("About shows each game's recipe or that it isn't built",
+                  about.string.contains(String(localized: "\(Game.fusion.port) built from recipe \("2026.12.02")"))
+                  && about.string.contains(String(localized: "\(Game.zeroMission.port) not built yet")), about.string)
+            check("About links to both games, gbarecomp and their licenses",
+                  links == Set(Game.allCases.flatMap { [Credits.project($0), Credits.license($0)] } + [Credits.framework, Credits.frameworkLicense]), "\(links)")
             let issue = RepositoryLinks(repository: "matguitarist/MetroidAdvanceLauncherPlus").newIssue(app: "Metroid Advance Launcher Plus").absoluteString
             check("Help › Report a Problem opens a new GitHub issue with the version and macOS filled in",
                   issue.hasPrefix("https://github.com/matguitarist/MetroidAdvanceLauncherPlus/issues/new?body=") && issue.contains("macOS"), issue)
@@ -112,6 +76,66 @@ extension SelfTest {
             await checkSaveBackups(model: model)
             await checkDataFolderMove(model: model)
         }
+    }
+
+    /// The environment variable naming the owner's ROM of a game.
+    static func romVariable(_ game: Game) -> String {
+        switch game {
+        case .fusion: "FUSION_ROM_PATH"
+        case .zeroMission: "ZERO_MISSION_ROM_PATH"
+        }
+    }
+
+    /// One game's real ROM (S-001, S-040) and, with APP_SELFTEST_BUILD=1, its build (S-003, S-004, S-041) and play.
+    private static func checkGame(_ game: Game, model: AppModel) async {
+        let variable = romVariable(game)
+        guard let real = ProcessInfo.processInfo.environment[variable] else {
+            skip("\(game.name)'s ROM: set \(variable) to check it")
+            return
+        }
+        // Dropped on the other game's page, the ROM opens its own game's page.
+        model.sidebar = SidebarItem(Game.allCases.first { $0 != game }!)
+        let before = Self.dataFiles()
+        await model.choose(URL(fileURLWithPath: real))
+        check("\(game.name)'s ROM is accepted and opens its page", model.activeGame == game && model.welcome == .ready, "\(model.activeGame) \(model.welcome)")
+        check("\(game.name)'s ROM is kept with its bookmark", model.rom(for: game)?.bookmark != nil && model.rom(for: game)?.url.path == real)
+        let again = AppModel(container: model.container)
+        check("\(game.name)'s ROM is still chosen after a restart", again.welcomeStates[game] == .ready && again.rom(for: game)?.path == real)
+        check("\(game.name)'s ROM is never copied", Self.dataFiles() == before)
+
+        guard ProcessInfo.processInfo.environment["APP_SELFTEST_BUILD"] == "1" else {
+            skip("building \(game.name): set \(variable) and APP_SELFTEST_BUILD=1")
+            return
+        }
+        let recipe = game.recipe
+        model.startInstall()
+        await Self.waitForInstall(model)
+        let profiles = ((try? model.context.fetch(FetchDescriptor<Profile>())) ?? []).filter { $0.game == game }
+        check("the build adds one \(game.name) profile", profiles.count == 1 && profiles.first?.name == game.name,
+              model.install?.failure ?? "\(profiles.map(\.name))")
+        if let profile = profiles.first {
+            let info = ProfileBuilder.Info.read(from: profile.folder)
+            check("profile.json records the game, the recipe and the ROM",
+                  info?.game == game && info?.version == recipe.version && info?.romSHA1 == game.sha1)
+            check("the game is in the profile, with no quarantine flag",
+                  FileManager.default.isExecutableFile(atPath: profile.executable.path) && !ProfileBuilder.isQuarantined(profile.executable))
+            let links = (try? Shell.runSync("/usr/bin/otool", ["-L", profile.executable.path]).text) ?? ""
+            check("the game loads only macOS's libraries and its own SDL2, never Homebrew's",
+                  GameBuilder.outsideLibraries(otool: links).isEmpty && links.contains("@rpath/\(GameBuilder.sdl2Runtime)")
+                  && FileManager.default.fileExists(atPath: profile.gameFolder.appending(path: GameBuilder.sdl2Runtime).path), links)
+            check("CMake, Ninja and the libraries are kept in Tools for the next build",
+                  BuildTools.toolState(BuildRecipe.cmake, in: DataFolder.tools) == .ready && BuildTools.toolState(BuildRecipe.ninja, in: DataFolder.tools) == .ready
+                  && FileManager.default.fileExists(atPath: DataFolder.tools.appending(path: "libs-\(recipe.librariesKey)/.complete").path))
+            let work = DataFolder.builds.appending(path: recipe.folderName, directoryHint: .isDirectory)
+            check("the code generated from the ROM is removed after the build",
+                  !FileManager.default.fileExists(atPath: work.appending(path: "source/generated").path)
+                  && !FileManager.default.fileExists(atPath: work.appending(path: "game").path))
+            check("the ROM's temporary copy and link are gone", Self.files(in: DataFolder.runROM).isEmpty
+                  && !FileManager.default.fileExists(atPath: work.appending(path: "source/\(game.fileName)").path), "\(Self.files(in: DataFolder.runROM))")
+            await checkPlay(model)
+        }
+        model.cancelInstall()  // a failed build keeps its page open until Cancel
+        check("closing the build page clears it", model.install == nil)
     }
 
     /// S-005 and S-007: Play runs the built game headless, Stop records the time; a failing run shows the banner and a report.
@@ -128,8 +152,11 @@ extension SelfTest {
         let deadline = Date.now.addingTimeInterval(60)
         while model.isPlaying, Date.now < deadline { try? await Task.sleep(for: .milliseconds(100)) }
         let output = (try? String(contentsOf: game.log, encoding: .utf8)) ?? ""
-        check("the game runs 300 frames natively and quits on its own",
-              !model.isPlaying && model.lastGameFailure == nil && output.contains("FULLY_STATIC"),
+        // Fusion runs all native. Zero Mission interprets the code it copies into RAM by design (NOT_STATIC);
+        // for it, no failed bridge is the bar.
+        let native = profile.game == .fusion ? output.contains("FULLY_STATIC") : output.contains("self_heal_coverage=") && output.contains(" failed=0")
+        check("\(profile.game.name) runs 300 frames and quits on its own",
+              !model.isPlaying && model.lastGameFailure == nil && native,
               output.components(separatedBy: "\n").first { $0.contains("coverage") } ?? String(output.suffix(300)))
         check("it runs without a BIOS", output.contains("bios=HLE (no firmware image)"))
         check("play time and last played are saved", profile.playTime > before && profile.lastPlayedAt != nil, "\(profile.playTime)")
@@ -211,7 +238,7 @@ extension SelfTest {
         let original = Profile(name: "Managed", gameVersion: "0.4.11")
         model.context.insert(original)
         try? model.context.save()
-        for path in ["saves/save.srm", "config.ini", ProfileBuilder.executable] {
+        for path in ["saves/save.srm", "config.ini", Game.fusion.port] {
             let file = original.gameFolder.appending(path: path)
             try? fm.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
             try? Data(path.utf8).write(to: file)

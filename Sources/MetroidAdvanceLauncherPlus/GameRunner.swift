@@ -97,12 +97,6 @@ final class GameRunner {
     }
 }
 
-extension RomSource {
-    var rom: ROMCheck.ROM {
-        ROMCheck.ROM(url: url, kind: ROMCheck.Kind(rawValue: kindRaw) ?? .file, member: member, sha1: sha1)
-    }
-}
-
 extension AppModel {
     /// True from Play until the game has quit, including while the ROM is read out of its archive.
     var isPlaying: Bool { playStartedAt != nil || startingGame }
@@ -114,7 +108,7 @@ extension AppModel {
         defer { startingGame = false }
         playFailure = nil
         lastGameFailure = nil
-        guard let source = rom else {
+        guard let source = rom(for: profile.game) else {
             playFailure = .rom(.missing)
             return
         }
@@ -176,7 +170,7 @@ extension AppModel {
     /// Show Log on the failure banner: the failed run's log in a sheet.
     func showGameLog() {
         guard let failure = lastGameFailure else { return }
-        let name = currentProfile?.name ?? String(localized: "Metroid Fusion")
+        let name = currentProfile?.name ?? activeGame.name
         logSheet = LogSheetItem(log: failure.log, profileName: name)
     }
 
@@ -194,7 +188,7 @@ extension AppModel {
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
         let about = """
         Metroid Advance Launcher Plus \(version)
-        MetroidFusionRecomp, recipe \(profile?.gameVersion ?? "?")
+        \(profile?.game.port ?? activeGame.port), recipe \(profile?.gameVersion ?? "?")
         macOS \(ProcessInfo.processInfo.operatingSystemVersionString), arm64
         Exit code: \(failure.status)
         New crash files: \(failure.newCrashFiles.isEmpty ? "none" : failure.newCrashFiles.joined(separator: ", "))
@@ -206,7 +200,7 @@ extension AppModel {
         let folder = Self.reportFolder
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         do {
-            let zip = try GameReport.makeZip(files: files, about: about, in: folder)
+            let zip = try GameReport.makeZip(files: files, about: about, in: folder, port: profile?.game.port ?? activeGame.port)
             log.post(.info, "Saved a problem report with \(files.count) files: \(zip.path)", source: "Report")
             if reveal { NSWorkspace.shared.activateFileViewerSelecting([zip]) }
             reportError = nil

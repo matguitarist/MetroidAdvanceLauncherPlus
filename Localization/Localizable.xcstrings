@@ -2501,16 +2501,6 @@
         }
       }
     },
-    "Metroid Advance Launcher Plus ships no game files. Your ROM stays where it is.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Metroid Advance Launcher Plus n’inclut aucun fichier du jeu. Votre ROM reste là où elle se trouve."
-          }
-        }
-      }
-    },
     "Save the log, replay and crash files to a zip on your Desktop, without your ROM": {
       "localizations": {
         "fr": {
@@ -2897,16 +2887,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Les fichiers du jeu de ce profil sont introuvables. Installez le jeu de nouveau."
-          }
-        }
-      }
-    },
-    "The game is by %@, built on ": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le jeu est de %@, bâti sur "
           }
         }
       }
@@ -3841,16 +3821,6 @@
         }
       }
     },
-    "Building Metroid Fusion": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compilation de Metroid Fusion"
-          }
-        }
-      }
-    },
     "Built %@": {
       "localizations": {
         "fr": {
@@ -3911,32 +3881,12 @@
         }
       }
     },
-    "Metroid Advance Launcher Plus builds MetroidFusionRecomp, a native port of Metroid Fusion, on this Mac from your own ROM.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Metroid Advance Launcher Plus compile MetroidFusionRecomp, un portage natif de Metroid Fusion, sur ce Mac à partir de votre propre ROM."
-          }
-        }
-      }
-    },
     "Metroid Advance Launcher Plus couldn't apply its change “%@” to the sources.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Metroid Advance Launcher Plus n’a pas pu appliquer sa modification « %@ » aux sources."
-          }
-        }
-      }
-    },
-    "Metroid Advance Launcher Plus ships no game files. It builds MetroidFusionRecomp on this Mac from your own ROM, which stays where it is. Unofficial: not affiliated with Nintendo or the game's authors.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Metroid Advance Launcher Plus ne contient aucun fichier du jeu. Il compile MetroidFusionRecomp sur ce Mac à partir de votre propre ROM, qui reste où elle est. Non officiel : sans lien avec Nintendo ni avec les auteurs du jeu."
           }
         }
       }
@@ -4001,32 +3951,12 @@
         }
       }
     },
-    "Metroid Fusion Decomp": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Décompilation de Metroid Fusion"
-          }
-        }
-      }
-    },
     "MetroidFusionRecomp on GitHub": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "MetroidFusionRecomp sur GitHub"
-          }
-        }
-      }
-    },
-    "MetroidFusionRecomp, built %@": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MetroidFusionRecomp, compilé le %@"
           }
         }
       }
@@ -4051,16 +3981,6 @@
         }
       }
     },
-    "Play Metroid Fusion on This Mac": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jouer à Metroid Fusion sur ce Mac"
-          }
-        }
-      }
-    },
     "Progress since your last save is lost.": {
       "localizations": {
         "fr": {
@@ -4077,26 +3997,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enregistrer le journal et les diagnostics du jeu dans un zip sur votre bureau, sans votre ROM"
-          }
-        }
-      }
-    },
-    "Start Metroid Fusion (⌘R)": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lancer Metroid Fusion (⌘R)"
-          }
-        }
-      }
-    },
-    "The build has no MetroidFusionRecomp in it.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La compilation ne contient pas MetroidFusionRecomp."
           }
         }
       }
@@ -4131,16 +4031,6 @@
         }
       }
     },
-    "This ROM isn't the supported version. Metroid Advance Launcher Plus needs Metroid Fusion (USA).": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cette ROM n’est pas la version prise en charge. Metroid Advance Launcher Plus a besoin de Metroid Fusion (USA)."
-          }
-        }
-      }
-    },
     "This archive has no .gba file in it.": {
       "localizations": {
         "fr": {
@@ -4151,32 +4041,12 @@
         }
       }
     },
-    "This archive holds more than one ROM. Choose the Metroid Fusion one on its own.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cette archive contient plus d’une ROM. Choisissez celle de Metroid Fusion seule."
-          }
-        }
-      }
-    },
     "This file is the wrong size for a Game Boy Advance ROM.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Ce fichier n’a pas la taille d’une ROM Game Boy Advance."
-          }
-        }
-      }
-    },
-    "This is the ROM of “%@”, not Metroid Fusion.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "C’est la ROM de « %@ », pas celle de Metroid Fusion."
           }
         }
       }
@@ -4327,6 +4197,156 @@
           "stringUnit": {
             "state": "translated",
             "value": "Les profils avec leurs sauvegardes, et les journaux. Le déplacement les copie, vérifie la copie, puis supprime l’ancien dossier."
+          }
+        }
+      }
+    },
+    "%@ Decomp": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Décompilation de %@"
+          }
+        }
+      }
+    },
+    "%@, built %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, compilé le %2$@"
+          }
+        }
+      }
+    },
+    "Building %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compilation de %@"
+          }
+        }
+      }
+    },
+    "Games": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeux"
+          }
+        }
+      }
+    },
+    "Metroid Advance Launcher Plus builds %@, a native port of %@, on this Mac from your own ROM.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metroid Advance Launcher Plus compile %1$@, un portage natif de %2$@, sur ce Mac à partir de votre propre ROM."
+          }
+        }
+      }
+    },
+    "Metroid Advance Launcher Plus ships no game files. It builds each game on this Mac from your own ROM, which stays where it is. Unofficial: not affiliated with Nintendo or the games' authors.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metroid Advance Launcher Plus ne contient aucun fichier des jeux. Il compile chaque jeu sur ce Mac à partir de votre propre ROM, qui reste où elle est. Non officiel : sans lien avec Nintendo ni avec les auteurs des jeux."
+          }
+        }
+      }
+    },
+    "Metroid Advance Launcher Plus ships no game files. Your ROMs stay where they are.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metroid Advance Launcher Plus n’inclut aucun fichier des jeux. Vos ROM restent là où elles se trouvent."
+          }
+        }
+      }
+    },
+    "Play %@ on This Mac": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jouer à %@ sur ce Mac"
+          }
+        }
+      }
+    },
+    "Start %@ (⌘R)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lancer %@ (⌘R)"
+          }
+        }
+      }
+    },
+    "The build has no game in it.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La compilation ne contient pas le jeu."
+          }
+        }
+      }
+    },
+    "The games are by %@, built on ": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les jeux sont de %@, bâtis sur "
+          }
+        }
+      }
+    },
+    "This ROM isn't the supported version. Metroid Advance Launcher Plus needs %@.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette ROM n’est pas la version prise en charge. Metroid Advance Launcher Plus a besoin de %@."
+          }
+        }
+      }
+    },
+    "This archive holds more than one ROM. Choose a zip with only the game's ROM.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette archive contient plus d’une ROM. Choisissez un zip qui ne contient que la ROM du jeu."
+          }
+        }
+      }
+    },
+    "This is the ROM of “%@”, not Metroid Fusion or Metroid Zero Mission.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C’est la ROM de « %@ », pas celle de Metroid Fusion ni de Metroid Zero Mission."
+          }
+        }
+      }
+    },
+    "Wait for the other game to finish building.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attendez que la compilation de l’autre jeu soit terminée."
           }
         }
       }

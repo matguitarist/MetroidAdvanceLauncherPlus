@@ -112,9 +112,11 @@ struct InstallState: Equatable {
         }
     }
 
+    /// The game being built (S-042); its page shows the progress.
+    var game: Game = .fusion
     var step: Step = .tools
     /// The recipe being built, "2026.12.02".
-    var version = BuildRecipe.bundled.version
+    var version = BuildRecipe.fusion.version
     /// Compiled files of total, while compiling.
     var compiled = 0
     var compileTotal = 0
@@ -137,7 +139,7 @@ struct InstallState: Equatable {
 
     var title: String {
         if let finishedName { return String(localized: "\(finishedName) Is Ready") }
-        return String(localized: "Building Metroid Fusion")
+        return String(localized: "Building \(game.name)")
     }
 }
 
@@ -170,7 +172,7 @@ extension ProfileBuilder.Failure {
     /// Why setting up failed, after "Metroid Advance Launcher Plus couldn't set up the game."
     var reason: String {
         switch self {
-        case .missingExecutable: String(localized: "The build has no MetroidFusionRecomp in it.")
+        case .missingExecutable: String(localized: "The build has no game in it.")
         case .copyFailed: String(localized: "The files couldn't be put in place. There may not be enough space on the disk.")
         }
     }
@@ -180,9 +182,9 @@ extension AppModel {
     /// Builds the game from the player's ROM (S-002, S-003), then sets it up as a new profile (S-004).
     func startInstall() {
         guard installTask == nil, !isPlaying, let source = rom else { return }
-        install = InstallState()
-        let recipe = BuildRecipe.bundled
-        log.post(.info, "Building MetroidFusionRecomp, recipe \(recipe.version)", source: "Build")
+        let recipe = source.game.recipe
+        install = InstallState(game: recipe.game, version: recipe.version)
+        log.post(.info, "Building \(recipe.executable), recipe \(recipe.version)", source: "Build")
         let cancel = Shell.CancelFlag()
         buildCancel = cancel
         installTask = Task {
@@ -203,7 +205,7 @@ extension AppModel {
                 log.post(.info, "Tools: CMake \(recipe.cmake.version), Ninja \(recipe.ninja.version), libraries in \(tools.prefix.path)", source: "Build")
                 let prepared = try await GameLaunch.prepareROM(source.rom, root: DataFolder.runROM)
                 romFile = prepared
-                let work = DataFolder.builds.appending(path: recipe.version, directoryHint: .isDirectory)
+                let work = DataFolder.builds.appending(path: recipe.folderName, directoryHint: .isDirectory)
                 let builder = GameBuilder(recipe: recipe, work: work, tools: tools)
                 let log = self.log
                 let built = try await builder.build(rom: prepared.url, cancel: cancel, progress: GameBuilder.Progress(
@@ -214,12 +216,12 @@ extension AppModel {
                 install?.step = .setUp
                 let uuid = UUID()
                 let folder = DataFolder.profiles.appending(path: uuid.uuidString, directoryHint: .isDirectory)
-                let info = ProfileBuilder.Info(version: recipe.version, romSHA1: source.sha1)
+                let info = ProfileBuilder.Info(game: recipe.game, version: recipe.version, romSHA1: source.sha1)
                 let game = try await Task.detached(priority: .userInitiated) {
-                    try ProfileBuilder.install(build: built, profile: folder, info: info)
+                    try ProfileBuilder.install(build: built, executable: recipe.executable, profile: folder, info: info)
                 }.value
                 builder.cleanUp()
-                let profile = Profile(name: String(localized: "Metroid Fusion"), gameVersion: recipe.version)
+                let profile = Profile(name: recipe.game.name, gameVersion: recipe.version, game: recipe.game)
                 profile.uuid = uuid
                 profile.installedAt = info.installedAt
                 context.insert(profile)
@@ -230,7 +232,7 @@ extension AppModel {
                 install?.finishedName = profile.name
                 try? await Task.sleep(for: .seconds(1))
                 install = nil
-                sidebar = .play
+                sidebar = SidebarItem(recipe.game)
             } catch where error is CancellationError || Task.isCancelled {
                 log.post(.info, "Build cancelled", source: "Build")
                 install = nil

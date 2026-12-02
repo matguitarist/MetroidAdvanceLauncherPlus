@@ -44,7 +44,7 @@ public enum GameLaunch {
         let folder = root.appending(path: "rom-\(UUID().uuidString)", directoryHint: .isDirectory)
         do {
             try fm.createDirectory(at: folder, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
-            let file = folder.appending(path: SupportedROM.fileName)
+            let file = folder.appending(path: rom.game.fileName)
             guard fm.createFile(atPath: file.path, contents: bytes, attributes: [.posixPermissions: 0o600]) else { throw ROMProblem.unwritable }
             return ROMFile(url: file, temporaryFolder: folder)
         } catch {

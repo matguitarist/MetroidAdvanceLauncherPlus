@@ -1,8 +1,9 @@
 # Metroid Advance Launcher Plus
 
-A native Apple silicon Mac launcher in SwiftUI that builds MetroidFusionRecomp (a native port of
-Metroid Fusion) on the player's own Mac from their own ROM, then plays it, keeping saves across
-profiles. The third sibling of AM2R Launcher Plus and SM Launcher Plus.
+A native Apple silicon Mac launcher in SwiftUI that builds the Game Boy Advance Metroids' native ports,
+MetroidFusionRecomp and MetroidZeroMissionRecomp, on the player's own Mac from their own ROMs, then plays
+them, keeping saves across profiles. The third sibling of AM2R Launcher Plus and SM Launcher Plus.
+Renamed from Fusion Launcher Plus on 2026-12-02 when Zero Mission joined.
 
 Shared rules for my Mac apps (build and check, design rules, skills, git):
 @~/.claude/mac-app-conventions.md
@@ -25,6 +26,9 @@ Shared rules for how every project is laid out and named:
 `~/Developer/SMLauncherPlus` has the same flow and most of this code came from it. Before you code a
 story, read its version there, then port and rename rather than write new code. What differs here:
 
+- **Two games, one flow.** `Kit/Model.swift`'s `Game` holds what differs (ROM, port, save file, recipe);
+  everything else is shared. Each game has its own Play page, ROM and profiles. Zero Mission's recipe
+  and patches are in `Kit/BuildRecipe.swift` and `Kit/ZeroMissionPatches.swift` (docs/research/zero-mission.md).
 - **Built, not downloaded.** Upstream ships Windows only, and code generated from the ROM may never be
   published, so `Kit/GameBuilder.swift` builds the game on the player's Mac from `Kit/BuildRecipe.swift`
   (every source pinned to a commit, plus the patches). Bump the recipe's `version` when a pin changes.
@@ -34,7 +38,7 @@ story, read its version there, then port and rename rather than write new code. 
   run with `--bios-hle`; the recipe's `no-bios-check` patch drops the title's bios_recompiled.cpp check.
 - **No mods, filters, Display, Sound or Controls tabs, game updates or roll back** yet (M2 and M3 in
   `docs/STORIES.md`). The game's own launcher UI is skipped with `--no-launcher`.
-- **The ROM** is a .gba checked by size, GBA header (game code AMTE) and SHA-1.
+- **The ROMs** are .gba files checked by size, GBA header (game code AMTE or BMXE) and SHA-1.
 
 `Kit/` means `Sources/MetroidAdvanceLauncherPlusKit/`; the rest is in `Sources/MetroidAdvanceLauncherPlus/`. SM's
 `docs/FIXLOG.md` lists bugs already fixed there; don't bring them back.
@@ -42,8 +46,8 @@ story, read its version there, then port and rename rather than write new code. 
 ## Checks specific to this app
 
 - `APP_SNAPSHOT_MIN=1 tools/snap.sh` shoots the window at its smallest size.
-- `FUSION_ROM_PATH=<rom> APP_SELFTEST_BUILD=1 tools/selftest.sh` builds the game for real (about a
-  minute and a half, needs the network) and plays 300 frames headless.
+- `FUSION_ROM_PATH=<rom> ZERO_MISSION_ROM_PATH=<rom> APP_SELFTEST_BUILD=1 tools/selftest.sh` builds each
+  game whose ROM is given for real (about three minutes each, needs the network) and plays 300 frames headless.
 - Never test against the real database, `~/Library/Application Support/MetroidAdvanceLauncherPlus/MetroidAdvanceLauncherPlus.store`.
 - Never copy, ship, upload or download the ROM, a BIOS, any Nintendo art, or code generated from the
   ROM. The player's ROM is read where it is. A ROM in a .zip or .7z is unpacked into a private temp

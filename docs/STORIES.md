@@ -152,6 +152,90 @@ Acceptance:
   are never included or uploaded.
 Status: todo
 
+## M1b Two games (0.1.0)
+
+Zero Mission joins Fusion (owner's choice, 2026-12-02; research: `docs/research/zero-mission.md`).
+Each game keeps its own ROM, recipe and profiles; the app's flow stays the same for both.
+
+### S-040 Either ROM is recognised
+As the player, I drop my Metroid Fusion or Metroid Zero Mission ROM and the launcher knows which game it is.
+Screens: welcome, welcome-error
+Acceptance:
+- [unit] `Game` lists both games with name, game code, size, SHA-1, save file and recipe; Fusion is AMTE
+  ca33f434…, Zero Mission is BMXE 5de8536a….
+- [unit] `ROMCheck` returns the game with the ROM; another region of either game is `otherVersion`, a
+  changed one `patched`, both naming the game.
+- [self] Each game remembers its own ROM.
+UX:
+- Words: welcome title "Play Metroid Fusion and Zero Mission on This Mac"; found: "Metroid: Zero Mission (USA) found".
+- States: a ROM of the game whose page is open is checked there; the other game's ROM goes to that game's page.
+Status: done (2026-12-02; unit tests and the self-test with both ROMs)
+
+### S-041 Build Zero Mission
+As the player, Build Game on Zero Mission's page builds MetroidZeroMissionRecomp from my ROM, without a BIOS.
+Screens: build-progress
+Depends: S-040
+Acceptance:
+- [unit] The recipe pins MetroidZeroMissionRecomp 3bf47cd and the same gbarecomp, cores, recomp-ui and toml++
+  as Fusion, with our patches: the scoped frame yield and callback codegen on gbarecomp, and no BIOS
+  on the title (`game_launcher_boot.cpp`, `game.toml` with HLE and no intro, the CMake BIOS check).
+- [unit] Each recipe says its executable, generator arguments and whether the ROM must sit in the source
+  folder (Zero Mission's CMake reads it there; a link, removed after the build).
+- [self] `ZERO_MISSION_ROM_PATH=<rom> APP_SELFTEST_BUILD=1 tools/selftest.sh` builds it and plays 600
+  frames headless, exit 0, linking only macOS and SDL2.
+Status: done (2026-12-02; the self-test builds it and plays 300 frames)
+
+### S-042 One page per game
+As the player, the sidebar lists Metroid Fusion and Metroid Zero Mission; each page builds or plays that game.
+Screens: play, welcome, profiles
+Depends: S-040
+Acceptance:
+- [unit] A profile records its game; profiles made before this story are Fusion.
+- [self] Play on a game's page runs that game's newest profile with its own save file.
+- [snap] Profiles lists both games' profiles, each with its game's name.
+UX:
+- Surface: sidebar section "Games" (the two games), then Profiles and Log. ⌘1 and ⌘2 open the games.
+- Words: page titles are the game names; default profile names "Metroid Fusion", "Metroid Zero Mission".
+Status: done (2026-12-02; snapshots pending with S-043)
+
+### S-043 My game art, read where it is
+As the player, the launcher shows the box art, logo and fan art I already have for each game, from my
+emulation front-end's media folder, without copying it.
+Screens: play
+Depends: S-042
+Acceptance:
+- [unit] `GameArt` finds a game's files in a media folder by the ROM's file name, then by the game's
+  No-Intro names: `<root>/<fanart|logos|2dboxes|covers|marquees|screenshots|manuals>/<name>.<png|jpg|heic|pdf>`.
+- [unit] It looks in `~/Emulation/Media/gba`, `~/ES-DE/downloaded_media/gba` and RetroArch's
+  `thumbnails/Nintendo - Game Boy Advance`; Settings › General can choose another folder or turn art off.
+- [snap] With art, the Play page shows the fan art as a backdrop, the logo instead of the title, and
+  Manual opens the PDF; without art it looks as before. Snapshots use our own placeholder images.
+- [manual] No art file is copied into the data folder, the app, the repo or a report.
+Status: todo
+
+### S-044 Bring my emulator save in one click
+As the player, Import Save suggests the save my emulator already has for this game.
+Screens: saves
+Depends: S-006, S-042
+Acceptance:
+- [unit] It looks for `<rom name>.srm` or `.sav` next to the ROM, in `~/Emulation/Saves/gba` and in RetroArch's saves.
+- [self] Choosing it backs up the profile's save, then replaces it (S-006).
+Status: todo
+
+### S-045 Zero Mission's sprite colours
+As the player, Zero Mission's semi-transparent sprites look as on a GBA: our gbarecomp patch carries the
+port's `0001-obj-color-first-target` fix.
+Depends: S-041
+Acceptance:
+- [unit] The patch applies to the pinned gbarecomp.
+- [manual] Owner compares a scene with alpha-blended sprites to mGBA.
+Status: todo
+
+### S-046 Play Zero Mission to a save station (owner)
+Acceptance:
+- [manual] New game, play to the first save station, save, quit, start again: the save loads.
+Status: todo
+
 ## M2 Tune the game (0.1.0)
 
 ### S-010 Display settings

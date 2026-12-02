@@ -2,7 +2,7 @@ import ArchiveKit
 import CryptoKit
 import Foundation
 
-/// Recognizes the player's own Metroid Fusion ROM (S-001): a .gba file, or a .zip or .7z holding one.
+/// Recognizes the player's own ROM of one of the games (S-001, S-040): a .gba file, or a .zip or .7z holding one.
 /// The ROM is read where it is, into memory; nothing is unpacked to disk or copied.
 /// Ported from SM Launcher Plus's ROMCheck, with the GBA header instead of the SNES one.
 public enum ROMCheck {
@@ -11,13 +11,15 @@ public enum ROMCheck {
     /// A checked, supported ROM.
     public struct ROM: Equatable, Sendable {
         public var url: URL
+        public var game: Game
         public var kind: Kind
         /// The ROM's name inside the archive, or "" for a plain file.
         public var member: String
         public var sha1: String
 
-        public init(url: URL, kind: Kind, member: String, sha1: String) {
+        public init(url: URL, game: Game = .fusion, kind: Kind, member: String, sha1: String) {
             self.url = url
+            self.game = game
             self.kind = kind
             self.member = member
             self.sha1 = sha1
@@ -35,17 +37,17 @@ public enum ROMCheck {
         case wrongSize
         /// A GBA ROM of another game, with its internal title.
         case otherGame(String)
-        /// Metroid Fusion, but another region (Europe, Japan, China).
-        case otherVersion
-        /// Metroid Fusion (USA) that doesn't match the original bytes.
-        case patched
+        /// One of the games, but another region (Europe, Japan, China).
+        case otherVersion(Game)
+        /// One of the games, USA, but not the original bytes.
+        case patched(Game)
 
-        /// True when the file is Metroid Fusion but not the supported copy (yellow on the welcome page);
-        /// false when it isn't recognized as Metroid Fusion at all (red).
-        public var isFusion: Bool {
+        /// The game when the file is one of ours but not the supported copy (yellow on the welcome page);
+        /// nil when it isn't recognized at all (red).
+        public var game: Game? {
             switch self {
-            case .patched, .otherVersion: true
-            default: false
+            case .patched(let game), .otherVersion(let game): game
+            default: nil
             }
         }
     }
@@ -61,7 +63,8 @@ public enum ROMCheck {
             guard let size = fileSize(url) else { throw .unreadable }
             guard size <= maxBytes else { throw .wrongSize }
             guard let data = try? Data(contentsOf: url) else { throw .unreadable }
-            return ROM(url: url, kind: .file, member: "", sha1: try identify(data))
+            let found = try identify(data)
+            return ROM(url: url, game: found.game, kind: .file, member: "", sha1: found.sha1)
         }
         guard let kind: Kind = ext == "zip" ? .zip : ext == "7z" ? .sevenZip : nil else { throw .notROM }
         let entries: [String]
@@ -71,7 +74,8 @@ public enum ROMCheck {
         guard roms.count == 1 else { throw .zipWithSeveralROMs }
         let data: Data
         do { data = try await read(roms[0], in: url, kind: kind) } catch ArchiveError.tooLarge { throw .wrongSize } catch { throw .unreadable }
-        return ROM(url: url, kind: kind, member: roms[0], sha1: try identify(data))
+        let found = try identify(data)
+        return ROM(url: url, game: found.game, kind: kind, member: roms[0], sha1: found.sha1)
     }
 
     /// One member of a .zip or .7z, read into memory (ArchiveKit's `tooLarge` past `maxBytes`); the file itself for a plain one.
@@ -83,17 +87,20 @@ public enum ROMCheck {
         }
     }
 
-    /// Checks a ROM's bytes and returns its SHA-1. `supported` is the hash to accept; tests pass the hash of a made-up ROM.
-    public static func identify(_ data: Data, supported: String = SupportedROM.sha1) throws(Problem) -> String {
+    /// Checks a ROM's bytes and returns its game and SHA-1. `supported` is each game's hash to accept;
+    /// tests pass the hash of a made-up ROM.
+    public static func identify(_ data: Data, supported: [Game: String] = Dictionary(uniqueKeysWithValues: Game.allCases.map { ($0, $0.sha1) }))
+        throws(Problem) -> (game: Game, sha1: String) {
         guard data.count >= 0xC0, data.count <= maxBytes else { throw .wrongSize }
         let hash = sha1(data)
-        if data.count == SupportedROM.size, hash == supported { return hash }
+        if let game = Game.allCases.first(where: { data.count == $0.size && supported[$0] == hash }) { return (game, hash) }
 
         let header = Header(data)
         guard header.isValid else { throw .notROM }
-        if header.gameCode == SupportedROM.gameCode { throw .patched }
-        // Metroid Fusion's other releases: AMTP (Europe), AMTJ (Japan), AMTC (China).
-        if header.gameCode.hasPrefix("AMT") { throw .otherVersion }
+        // Other releases share the first three letters: AMTP, AMTJ, BMXP, BMXJ, …
+        if let game = Game.with(gameCode: header.gameCode) {
+            throw header.gameCode == game.gameCode ? .patched(game) : .otherVersion(game)
+        }
         throw .otherGame(header.title.isEmpty ? header.gameCode : header.title)
     }
 

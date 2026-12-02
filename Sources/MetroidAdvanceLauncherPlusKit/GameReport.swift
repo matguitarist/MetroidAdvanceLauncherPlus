@@ -49,15 +49,15 @@ public enum GameReport {
         case zipFailed
     }
 
-    /// Zips `files` with `about` as about.txt into `folder`, named "MetroidFusionRecomp report <date>.zip".
-    public static func makeZip(files: [URL], about: String, in folder: URL, date: Date = .now) throws(Failure) -> URL {
+    /// Zips `files` with `about` as about.txt into `folder`, named "<port> report <date>.zip".
+    public static func makeZip(files: [URL], about: String, in folder: URL, port: String = Game.fusion.port, date: Date = .now) throws(Failure) -> URL {
         let fm = FileManager.default
         guard !files.isEmpty else { throw .nothingToReport }
         let stamp = date.formatted(.iso8601.year().month().day().time(includingFractionalSeconds: false)).replacingOccurrences(of: ":", with: "-")
-        var zip = folder.appending(path: "MetroidFusionRecomp report \(stamp).zip")
+        var zip = folder.appending(path: "\(port) report \(stamp).zip")
         var n = 2
         while fm.fileExists(atPath: zip.path) {
-            zip = folder.appending(path: "MetroidFusionRecomp report \(stamp) \(n).zip")
+            zip = folder.appending(path: "\(port) report \(stamp) \(n).zip")
             n += 1
         }
         let staging = fm.temporaryDirectory.appending(path: "MetroidAdvanceLauncherPlus-report-\(UUID())", directoryHint: .isDirectory)

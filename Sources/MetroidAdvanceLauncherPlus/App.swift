@@ -38,15 +38,15 @@ struct MetroidAdvanceLauncherPlusApp: App {
             SidebarCommands()
             ToolbarCommands()
             CommandGroup(replacing: .newItem) {
-                Button("Choose ROM…") { model.sidebar = .play; model.forceWelcome = true; model.showChooser = true }
+                Button("Choose ROM…") { model.sidebar = SidebarItem(model.activeGame); model.forceWelcome = true; model.showChooser = true }
                     .keyboardShortcut("o")
                     .disabled(model.isCheckingROM)
             }
             CommandMenu("Game") {
-                Button("Play") { model.sidebar = .play; Task { await model.play() } }
+                Button("Play") { model.sidebar = SidebarItem(model.activeGame); Task { await model.play() } }
                     .keyboardShortcut("r")
                     .disabled(model.isPlaying || model.install != nil || model.currentProfile == nil)
-                Button("Stop") { model.sidebar = .play; model.confirmStop = true }
+                Button("Stop") { model.sidebar = SidebarItem(model.activeGame); model.confirmStop = true }
                     .keyboardShortcut(".")
                     .disabled(!model.isPlaying)
             }
@@ -76,7 +76,7 @@ struct MetroidAdvanceLauncherPlusApp: App {
             PageCommands(pages: SidebarItem.allCases, title: \.title) { model.sidebar = $0 }
             StandardCommands(app: "Metroid Advance Launcher Plus", repository: "matguitarist/MetroidAdvanceLauncherPlus",
                              updates: AppUpdates(isAvailable: Updater.shared.isAvailable) { Updater.shared.checkForUpdates() },
-                             about: { AboutCredits.show(gameVersion: model.currentProfile?.gameVersion) },
+                             about: { AboutCredits.show(versions: model.newestVersions) },
                              log: .page { model.sidebar = .log },
                              logShortcut: KeyboardShortcut("l", modifiers: [.command, .option])) {
                 Button("MetroidFusionRecomp on GitHub") {
@@ -113,7 +113,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 /// The app's state: the database, the sidebar, the Settings tab, and the log.
 @Observable
 final class AppModel {
-    var sidebar: SidebarItem? = .play
+    var sidebar: SidebarItem? = .fusion {
+        didSet { if let game = sidebar?.game { activeGame = game } }
+    }
+    /// The game whose page is open, or was last (S-042). Builds, the welcome page and Play follow it.
+    var activeGame: Game = .fusion
     var settingsTab: SettingsTab = .general
     var language = AppLanguage.current {
         didSet { language.apply() }
@@ -128,8 +132,13 @@ final class AppModel {
     /// Kept for the whole session, so filters survive leaving the Log page.
     let logViewer: LogViewerModel
 
-    /// S-001: the welcome page's state and its open panel.
-    var welcome = WelcomeState.empty
+    /// S-001: each game's welcome page state, and the open panel.
+    var welcomeStates: [Game: WelcomeState] = [:]
+    /// The welcome page state of the game whose page is open.
+    var welcome: WelcomeState {
+        get { welcomeStates[activeGame] ?? .empty }
+        set { welcomeStates[activeGame] = newValue }
+    }
     var showChooser = false
     /// The profile shown on the Play page (S-003); nil picks the newest.
     var selection: UUID?
@@ -141,10 +150,18 @@ final class AppModel {
         (try? context.fetch(FetchDescriptor<Profile>(sortBy: [SortDescriptor(\.installedAt, order: .reverse)]))) ?? []
     }
 
-    /// The selected profile, or the most recently installed one.
+    /// A game's most recently installed profile.
+    func newestProfile(of game: Game) -> Profile? { profiles.first { $0.game == game } }
+
+    /// Each built game's newest recipe, for About.
+    var newestVersions: [Game: String] {
+        Dictionary(uniqueKeysWithValues: Game.allCases.compactMap { game in newestProfile(of: game).map { (game, $0.gameVersion) } })
+    }
+
+    /// The open game's selected profile, or its most recently installed one.
     var currentProfile: Profile? {
-        let all = (try? context.fetch(FetchDescriptor<Profile>(sortBy: [SortDescriptor(\.installedAt, order: .reverse)]))) ?? []
-        return all.first { $0.uuid == selection } ?? all.first
+        let mine = profiles.filter { $0.game == activeGame }
+        return mine.first { $0.uuid == selection } ?? mine.first
     }
 
     /// S-002: the install in progress, shown in place of the welcome page.
@@ -192,12 +209,15 @@ final class AppModel {
     init(container: ModelContainer) {
         self.container = container
         logViewer = LogViewerModel(store: Store.log)
-        if rom != nil { welcome = .ready }
+        for game in Game.allCases where rom(for: game) != nil { welcomeStates[game] = .ready }
     }
 
-    /// The accepted ROM, kept where it is.
-    var rom: RomSource? {
-        (try? context.fetch(FetchDescriptor<RomSource>()))?.first
+    /// The open game's accepted ROM, kept where it is.
+    var rom: RomSource? { rom(for: activeGame) }
+
+    /// A game's accepted ROM (S-040).
+    func rom(for game: Game) -> RomSource? {
+        ((try? context.fetch(FetchDescriptor<RomSource>())) ?? []).first { $0.game == game }
     }
 
     /// Checks a .gba, .zip or .7z and, when it's the supported ROM, keeps it (S-001).
@@ -212,10 +232,15 @@ final class AppModel {
         switch result {
         case .success(let found):
             log.post(.info, "ROM accepted: \(found.url.path)\(found.member.isEmpty ? "" : " (\(found.member))")", source: "ROM")
-            for old in (try? context.fetch(FetchDescriptor<RomSource>())) ?? [] { context.delete(old) }
+            for old in (try? context.fetch(FetchDescriptor<RomSource>())) ?? [] where old.game == found.game { context.delete(old) }
             context.insert(RomSource(rom: found))
             try? context.save()
-            welcome = .ready
+            // The other game's ROM, dropped on this game's page, opens that game's page (S-040).
+            if found.game != activeGame {
+                welcomeStates[activeGame] = rom == nil ? .empty : .ready
+                sidebar = SidebarItem(found.game)
+            }
+            welcomeStates[found.game] = .ready
         case .failure(let problem):
             log.post(.warning, "ROM refused: \(url.path): \(problem)", source: "ROM")
             welcome = .failed(problem, url.lastPathComponent)

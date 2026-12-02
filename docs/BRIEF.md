@@ -1,9 +1,10 @@
 # Metroid Advance Launcher Plus
 
-A native Apple silicon Mac launcher that builds, updates and plays
-[MetroidFusionRecomp](https://github.com/Zaxaerith/MetroidFusionRecomp) (a native port of Metroid Fusion)
-from your own ROM, keeping saves and settings across versions. Built for one player who wants Metroid
-Fusion to just work on a modern Mac, the way SM Launcher Plus does for Super Metroid.
+A native Apple silicon Mac launcher that builds, updates and plays the Game Boy Advance Metroids' native
+ports, [MetroidFusionRecomp](https://github.com/Zaxaerith/MetroidFusionRecomp) and
+[MetroidZeroMissionRecomp](https://github.com/Zaxaerith/MetroidZeroMissionRecomp), from your own ROMs, keeping
+saves and settings across versions. Built for one player who wants both to just work on a modern Mac, the way
+SM Launcher Plus does for Super Metroid. Zero Mission joined on 2026-12-02 (owner's choice: one app, not two).
 
 App name in the UI: **Metroid Advance Launcher Plus**, the sibling of AM2R Launcher Plus and SM Launcher Plus.
 Bundle id: `com.mathieu.metroidadvancelauncherplus`. Folder and package: `MetroidAdvanceLauncherPlus`
@@ -22,8 +23,9 @@ Windows only.
    and settings.
 
 ## Data
-- **RomSource:** path (security-scoped bookmark), SHA-1, validated date. Never copied anywhere else.
-- **Profile:** name, recipe version, install folder, saves folder, built date, last played, play time.
+- **Game:** Fusion or Zero Mission: ROM identity, port, save file, recipe (code, not data).
+- **RomSource:** game, path (security-scoped bookmark), SHA-1, validated date. Never copied anywhere else.
+- **Profile:** game, name, recipe version, install folder, saves folder, built date, last played, play time.
 - **BuildRecipe:** version, MetroidFusionRecomp commit, gbarecomp commit, recomp-ui commit, toml++ commit,
   our patches, tool versions (cmake, ninja, SDL2) with SHA-256. Shipped in the app, newer ones read from
   this repo's releases.
@@ -34,7 +36,7 @@ Mac first (Swift 6, SwiftUI, SwiftPM, `new-mac-app`), Apple silicon only. Window
 (C# Avalonia).
 
 ## Shape
-One window with a sidebar (Play, Settings for the game, Profiles), macOS 26 or later, Liquid Glass.
+One window with a sidebar (a Play page per game, Profiles, Log), macOS 26 or later, Liquid Glass.
 Data in `~/Library/Application Support/MetroidAdvanceLauncherPlus`. Needs the internet only to fetch the pinned
 sources and tools and check for a new recipe. No accounts.
 
@@ -55,8 +57,9 @@ AM2R Launcher Plus for the build-on-the-Mac step (it patches the game locally).
 Research: `docs/research/recomp.md`.
 
 ## Look
-Native Mac app with its own accent: Fusion blue (#1257B8, the icon's background), dark first. Play page has a large
-header with our own art (no Nintendo art). English and French. _Decided by the agent._
+Native Mac app with its own accent: Fusion blue (#1257B8, the icon's background), dark first. The app ships no
+Nintendo art; the Play page can show the player's own box art and fan art from their front-end's media
+folder, read in place (S-043). English and French. _Decided by the agent._
 
 ## Not in version one
 - Mods: MetroidFusionRecomp doesn't turn on gbarecomp's `.gbamod` support yet.

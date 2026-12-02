@@ -5,9 +5,10 @@ import Testing
 
 /// S-003. The bundled recipe and the pieces of the build that run without the network or a ROM.
 @Suite struct BuildRecipeTests {
-    @Test func theRecipePinsEverySourceOnce() {
-        let recipe = BuildRecipe.bundled
-        #expect(recipe.title.name == "MetroidFusionRecomp" && recipe.title.path.isEmpty)
+    @Test(arguments: Game.allCases)
+    func theRecipePinsEverySourceOnce(game: Game) {
+        let recipe = game.recipe
+        #expect(recipe.game == game && recipe.title.name == game.port && recipe.title.path.isEmpty && recipe.executable == game.port)
         #expect(recipe.sources.allSatisfy { $0.commit.count == 40 && $0.commit.allSatisfy(\.isHexDigit) })
         #expect(Set(recipe.sources.map(\.path)).count == recipe.sources.count)
         #expect(recipe.sources.contains { $0.path == "gbarecomp" } && recipe.sources.contains { $0.path == ".deps/tomlplusplus" })
@@ -15,13 +16,27 @@ import Testing
         #expect(recipe.sources.first?.path == "")
     }
 
-    @Test func theRecipeRoundTripsAsJSON() throws {
-        let data = try JSONEncoder().encode(BuildRecipe.bundled)
-        #expect(try JSONDecoder().decode(BuildRecipe.self, from: data) == BuildRecipe.bundled)
+    @Test(arguments: Game.allCases)
+    func theRecipeRoundTripsAsJSON(game: Game) throws {
+        let data = try JSONEncoder().encode(game.recipe)
+        #expect(try JSONDecoder().decode(BuildRecipe.self, from: data) == game.recipe)
+    }
+
+    /// S-041: what Zero Mission's build needs that Fusion's doesn't.
+    @Test func zeroMissionBuildsOnFusionsFrameworkWithItsOwnPatches() {
+        let zero = BuildRecipe.zeroMission, fusion = BuildRecipe.fusion
+        #expect(zero.sources.dropFirst() == fusion.sources.dropFirst(), "the same gbarecomp, cores, recomp-ui and toml++")
+        #expect(zero.romInSource && !fusion.romInSource)
+        #expect(zero.generatorArguments == ["--config", "game.toml"] && fusion.generatorArguments.contains("symbols/AMTE_symbols.toml"))
+        #expect(zero.folderName != fusion.folderName && zero.librariesKey == fusion.librariesKey)
+        #expect(zero.patches.map(\.name) == ["gbarecomp-scoped-frame-yield", "no-bios"])
+        let framework = zero.patches[0].diff, title = zero.patches[1].diff
+        #expect(framework.hasPrefix("diff --git a/gbarecomp/") && framework.contains("DeferHeadlessFrameYield") && framework.hasSuffix("\n"))
+        #expect(title.contains("hle = true") && title.contains("skip_intro = true") && title.contains("--bios-hle") && title.hasSuffix("\n"))
     }
 
     @Test func theToolsAndLibrariesArePinned() {
-        let recipe = BuildRecipe.bundled
+        let recipe = BuildRecipe.fusion
         for tool in [recipe.cmake, recipe.ninja] {
             #expect(tool.sha256.count == 64 && tool.sha256.allSatisfy(\.isHexDigit), "\(tool.name)")
             #expect(tool.url.scheme == "https" && tool.url.absoluteString.contains(tool.version))
@@ -31,7 +46,7 @@ import Testing
         // Any change to a pin or an option builds the libraries again, in a folder of their own.
         var changed = recipe
         changed.libraries[1].options.append("-DFT_DISABLE_ZLIB=ON")
-        #expect(recipe.librariesKey.count == 12 && recipe.librariesKey == BuildRecipe.bundled.librariesKey && changed.librariesKey != recipe.librariesKey)
+        #expect(recipe.librariesKey.count == 12 && recipe.librariesKey == BuildRecipe.fusion.librariesKey && changed.librariesKey != recipe.librariesKey)
     }
 
     @Test func aToolInToolsIsReusedOnlyWhenItIsTheRecipesOne() throws {
@@ -74,7 +89,7 @@ import Testing
         // "Application Support" broke SDL2's install (2026-12-02): such a folder is refused before anything runs.
         let spaced = URL(fileURLWithPath: "/tmp/Application Support \(UUID())", isDirectory: true)
         defer { try? FileManager.default.removeItem(at: spaced) }
-        let builder = GameBuilder(recipe: .bundled, work: spaced, tools: .init(cmake: spaced, ninja: spaced, prefix: spaced))
+        let builder = GameBuilder(recipe: .fusion, work: spaced, tools: .init(cmake: spaced, ninja: spaced, prefix: spaced))
         await #expect(throws: GameBuilder.Failure.pathWithSpace(spaced.path)) { try await builder.build(rom: spaced) }
     }
 
@@ -110,7 +125,7 @@ import Testing
         defer { try? FileManager.default.removeItem(at: folder) }
         try Data((Self.titleCMakeLists + "\n").utf8).write(to: folder.appending(path: "CMakeLists.txt"))
         _ = try Shell.runSync("/usr/bin/git", ["init", "-q"], options: Shell.Options(directory: folder)).check()
-        let builder = GameBuilder(recipe: BuildRecipe.bundled, work: folder.appending(path: "work"),
+        let builder = GameBuilder(recipe: BuildRecipe.fusion, work: folder.appending(path: "work"),
                                   tools: .init(cmake: URL(fileURLWithPath: "/x"), ninja: URL(fileURLWithPath: "/x"), prefix: URL(fileURLWithPath: "/x")))
         // The builder's source folder is <work>/source: point it at the fixture.
         try FileManager.default.createDirectory(at: builder.work, withIntermediateDirectories: true)
