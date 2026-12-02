@@ -2,6 +2,27 @@
 
 Bugs fixed here, newest first, each with the rule it teaches.
 
+## 2026-12-02 Duplicating a Zero Mission profile made a Fusion one
+
+- **Seen:** while adding Zero Mission, reading `AppModel.duplicate`: the copy was built with
+  `Profile(name:gameVersion:)`, whose game defaults to Fusion. The copy would show on Fusion's page and
+  run a Zero Mission build as Fusion.
+- **Cause:** the new `game` field has a default (for SwiftData's migration), so the old call still compiled.
+- **Fix:** the copy takes `profile.game`; the self-test duplicates a Zero Mission profile and checks it.
+- **Rule:** when a field gets a default only for migration, grep every initializer call and pass it
+  explicitly; a default hides the calls that should change.
+- **Other apps:** single-game launchers (AM2R, SM) have no game field.
+
+## 2026-12-02 Restoring a backup of a .sav save did nothing
+
+- **Seen:** the Zero Mission and Fusion ports save to `.sav` files; a backup zip of them was refused
+  as "no save in it".
+- **Cause:** `SaveBackup.isSaveFolder` only recognised `.srm` files, carried over from SM Launcher Plus.
+- **Fix:** `.sav` counts as a save too; a unit test restores a `.sav` backup.
+- **Rule:** when porting save code to a new game, check the game's own save file name against every
+  filter, and test a restore with a real file name, not the old game's.
+- **Other apps:** AM2R uses `.sav`-less save folders and SM uses `.srm`; no change needed there.
+
 ## 2026-12-02 SDL2 failed to build in the player's data folder, with no details
 
 - **Seen:** Build Game stopped at "Building SDL2 failed" on the owner's Mac; the self-test passed.

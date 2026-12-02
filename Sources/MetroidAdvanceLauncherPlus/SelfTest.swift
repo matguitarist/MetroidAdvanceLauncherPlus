@@ -72,6 +72,7 @@ extension SelfTest {
             check("Help › Report a Problem opens a new GitHub issue with the version and macOS filled in",
                   issue.hasPrefix("https://github.com/matguitarist/MetroidAdvanceLauncherPlus/issues/new?body=") && issue.contains("macOS"), issue)
 
+            await checkArtAndImport(model: model)
             await checkManageProfiles(model: model)
             await checkSaveBackups(model: model)
             await checkDataFolderMove(model: model)
@@ -231,6 +232,56 @@ extension SelfTest {
         model.dataMoveError = nil
     }
 
+
+    /// S-043: art is found in the media folder and read in place; S-044: an emulator save is offered and imported.
+    private static func checkArtAndImport(model: AppModel) async {
+        let fm = FileManager.default
+        SeedData.addPlaceholderArt()
+        let before = Self.dataFiles()
+        model.gameArt = [:]
+        model.refreshArt()
+        for _ in 0..<50 where model.gameArt.count < Game.allCases.count { try? await Task.sleep(for: .milliseconds(100)) }
+        check("each game's backdrop, logo and box art are found", Game.allCases.allSatisfy { game in
+            let art = model.gameArt[game]
+            return art?.backdrop != nil && art?.logo != nil && art?.box != nil
+        }, "\(model.gameArt)")
+        check("the art is read where it is, nothing is copied", Self.dataFiles() == before)
+        model.showsArt = false
+        check("Show my game art off hides it", model.gameArt.isEmpty)
+        model.showsArt = true
+
+        let profile = Profile(name: "Imported", gameVersion: "2026.12.02", game: .zeroMission)
+        model.context.insert(profile)
+        try? model.context.save()
+        try? fm.createDirectory(at: profile.saveFile.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? Data(repeating: 9, count: SaveImport.size).write(to: profile.saveFile)
+        let found = model.emulatorSaves(for: profile)
+        check("Zero Mission's emulator save is offered by its release name", found.map(\.lastPathComponent) == ["Metroid - Zero Mission (USA).srm"], "\(found)")
+        if let save = found.first {
+            let ok = await model.importSave(profile, from: save)
+            check("importing backs up the old save, then replaces it", ok
+                  && (try? Data(contentsOf: profile.saveFile)) == Data(repeating: 3, count: SaveImport.size)
+                  && SaveBackup.list(in: DataFolder.backups(for: profile.uuid)).contains { $0.name.contains(String(localized: "before import")) },
+                  model.backupError ?? "")
+        }
+        let zmCopy = await model.duplicate(profile)
+        check("a duplicated Zero Mission profile stays Zero Mission", zmCopy?.game == .zeroMission, "\(zmCopy?.game.rawValue ?? "none")")
+        if let zmCopy {
+            try? fm.removeItem(at: zmCopy.folder)
+            model.context.delete(zmCopy)
+            try? model.context.save()
+        }
+        let wrong = DataFolder.url.appending(path: "wrong.srm")
+        try? Data(repeating: 1, count: 1000).write(to: wrong)
+        check("a save of the wrong size is refused with its reason", await !model.importSave(profile, from: wrong) && model.backupError != nil)
+        try? fm.removeItem(at: wrong)
+        try? fm.removeItem(at: profile.folder)
+        try? fm.removeItem(at: DataFolder.backups(for: profile.uuid))
+        model.context.delete(profile)
+        try? model.context.save()
+        model.backupError = nil
+        model.backupMessage = nil
+    }
 
     /// S-032: rename, duplicate, and delete with or without the saves.
     private static func checkManageProfiles(model: AppModel) async {

@@ -118,6 +118,21 @@ final class AppModel {
     }
     /// The game whose page is open, or was last (S-042). Builds, the welcome page and Play follow it.
     var activeGame: Game = .fusion
+    /// S-043: each game's art from the player's media folder, found at launch and when a ROM is chosen.
+    var gameArt: [Game: GameArt] = [:]
+    var showsArt = Store.isOverridden || UserDefaults.standard.object(forKey: AppModel.showsArtKey) as? Bool ?? true {
+        didSet {
+            if !Store.isOverridden { UserDefaults.standard.set(showsArt, forKey: AppModel.showsArtKey) }
+            refreshArt()
+        }
+    }
+    /// A folder the player chose for art, instead of the usual ones.
+    var artFolder: URL? = Store.isOverridden ? nil : UserDefaults.standard.string(forKey: AppModel.artFolderKey).map { URL(fileURLWithPath: $0, isDirectory: true) } {
+        didSet {
+            if !Store.isOverridden { UserDefaults.standard.set(artFolder?.path, forKey: AppModel.artFolderKey) }
+            refreshArt()
+        }
+    }
     var settingsTab: SettingsTab = .general
     var language = AppLanguage.current {
         didSet { language.apply() }
@@ -241,6 +256,7 @@ final class AppModel {
                 sidebar = SidebarItem(found.game)
             }
             welcomeStates[found.game] = .ready
+            refreshArt()
         case .failure(let problem):
             log.post(.warning, "ROM refused: \(url.path): \(problem)", source: "ROM")
             welcome = .failed(problem, url.lastPathComponent)
@@ -283,6 +299,7 @@ final class AppModel {
         // A temporary ROM copy left by a crash or a forced quit.
         GameLaunch.removeLeftoverROMs(in: DataFolder.runROM)
         DataFolder.removeOldBuildFolders()
+        refreshArt()
         if DataFolder.isMissing { log.post(.warning, "The data folder's disk isn't connected: \(DataFolder.url.path)", source: "Data") }
     }
 }

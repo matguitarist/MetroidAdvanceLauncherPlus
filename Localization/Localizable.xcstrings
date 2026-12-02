@@ -4061,16 +4061,6 @@
         }
       }
     },
-    "This zip has no Metroid Fusion save in it.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ce zip ne contient aucune sauvegarde de Metroid Fusion."
-          }
-        }
-      }
-    },
     "Unable to build the game: %@": {
       "localizations": {
         "fr": {
@@ -4347,6 +4337,206 @@
           "stringUnit": {
             "state": "translated",
             "value": "Attendez que la compilation de l’autre jeu soit terminée."
+          }
+        }
+      }
+    },
+    "Automatic": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatique"
+          }
+        }
+      }
+    },
+    "Box art, logos, fan art and manuals from your emulation front-end's media folder for Game Boy Advance, such as ~/Emulation/Media/gba or ES-DE's. They're read where they are, never copied.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jaquettes, logos, fonds d’écran et manuels du dossier de médias Game Boy Advance de votre interface d’émulation, comme ~/Emulation/Media/gba ou celui d’ES-DE. Ils sont lus là où ils sont, jamais copiés."
+          }
+        }
+      }
+    },
+    "Bring a save from mGBA, RetroArch or another emulator into this profile": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importer dans ce profil une sauvegarde de mGBA, RetroArch ou d’un autre émulateur"
+          }
+        }
+      }
+    },
+    "Choose File…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir un fichier…"
+          }
+        }
+      }
+    },
+    "Folder": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dossier"
+          }
+        }
+      }
+    },
+    "Found automatically": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trouvé automatiquement"
+          }
+        }
+      }
+    },
+    "Found on This Mac": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trouvées sur ce Mac"
+          }
+        }
+      }
+    },
+    "Game Art": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Images des jeux"
+          }
+        }
+      }
+    },
+    "Import Save": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importer une sauvegarde"
+          }
+        }
+      }
+    },
+    "Imported %@. The save from before is in the list, marked “before import”.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ importée. La sauvegarde d’avant est dans la liste, marquée « avant importation »."
+          }
+        }
+      }
+    },
+    "Manual": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manuel"
+          }
+        }
+      }
+    },
+    "Open the game's manual from your media folder": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir le manuel du jeu depuis votre dossier de médias"
+          }
+        }
+      }
+    },
+    "Replace": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remplacer"
+          }
+        }
+      }
+    },
+    "Replace this profile's save?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remplacer la sauvegarde de ce profil ?"
+          }
+        }
+      }
+    },
+    "Show my game art": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher les images de mes jeux"
+          }
+        }
+      }
+    },
+    "The save of %@ is replaced by %@. A backup is made first.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sauvegarde de %1$@ est remplacée par %2$@. Une copie de secours est faite avant."
+          }
+        }
+      }
+    },
+    "This save is %@; a Game Boy Advance Metroid save is 32 KB.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette sauvegarde fait %@ ; une sauvegarde de Metroid sur Game Boy Advance fait 32 Ko."
+          }
+        }
+      }
+    },
+    "This zip has no game save in it.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce zip ne contient aucune sauvegarde de jeu."
+          }
+        }
+      }
+    },
+    "Unable to read this save.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de lire cette sauvegarde."
+          }
+        }
+      }
+    },
+    "before import": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "avant importation"
           }
         }
       }

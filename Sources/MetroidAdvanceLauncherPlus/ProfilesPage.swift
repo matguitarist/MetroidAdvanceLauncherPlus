@@ -46,7 +46,7 @@ extension AppModel {
             return nil
         }
         let copy = Profile(name: ProfileName.copy(of: profile.name, existing: profiles.map(\.name), suffix: String(localized: "Copy")),
-                           gameVersion: profile.gameVersion)
+                           gameVersion: profile.gameVersion, game: profile.game)
         copy.uuid = uuid
         context.insert(copy)
         try? context.save()
@@ -114,6 +114,7 @@ struct ProfilesPage: View {
                     .fontWeight(profile.uuid == current ? .semibold : .regular)
                     .help(profile.uuid == current ? String(localized: "On the Play page") : "")
             }
+            .width(min: 120, ideal: 210)
             TableColumn("Game") { Text($0.game.name) }
                 .width(min: 96, ideal: 150)
             TableColumn("Version") { Text(verbatim: $0.gameVersion) }

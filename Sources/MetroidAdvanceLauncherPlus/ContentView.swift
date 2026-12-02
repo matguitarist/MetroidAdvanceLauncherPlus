@@ -15,7 +15,17 @@ struct ContentView: View {
             List(selection: $model.sidebar) {
                 Section("Games") {
                     ForEach(SidebarItem.games) { item in
-                        Label(item.title, systemImage: item.symbol).tag(item)
+                        Label {
+                            Text(item.title)
+                        } icon: {
+                            if let box = item.game.flatMap({ model.gameArt[$0]?.box }) {
+                                ArtImage(url: box, maxPixels: 64)
+                                    .clipShape(.rect(cornerRadius: 3))  // grid: ok a 16 pt sidebar icon's own rounding
+                            } else {
+                                Image(systemName: item.symbol)
+                            }
+                        }
+                        .tag(item)
                     }
                 }
                 Section {
@@ -110,6 +120,9 @@ struct PlayPage: View {
                 WelcomePage()
             }
         }
+        .background {
+            if let backdrop = model.gameArt[game]?.backdrop { ArtBackdrop(url: backdrop) }
+        }
         .navigationTitle(game.name)
     }
 }
@@ -123,9 +136,21 @@ struct ProfileSummary: View {
         @Bindable var model = model
         VStack(spacing: Space.xxl) {
             VStack(spacing: Space.sm) {
-                Text(profile.name)
-                    .font(.largeTitle.bold())
-                    .accessibilityAddTraits(.isHeader)
+                if let logo = model.gameArt[profile.game]?.logo {
+                    ArtImage(url: logo, maxPixels: 900)
+                        .frame(maxWidth: 360, maxHeight: 120)
+                        .shadow(color: .black.opacity(0.35), radius: 8, y: 2)
+                        .accessibilityLabel(profile.game.name)
+                    if profile.name != profile.game.name {
+                        Text(profile.name)
+                            .font(.title2.bold())
+                            .accessibilityAddTraits(.isHeader)
+                    }
+                } else {
+                    Text(profile.name)
+                        .font(.largeTitle.bold())
+                        .accessibilityAddTraits(.isHeader)
+                }
                 Text("\(profile.game.port), built \(profile.gameVersion)")
                     .foregroundStyle(.secondary)
             }
@@ -145,8 +170,14 @@ struct ProfileSummary: View {
                         Button("Choose…") { model.forceWelcome = true; model.showChooser = true }
                     }
                 }
-                Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([profile.gameFolder]) }
-                    .buttonStyle(.borderless)
+                HStack(spacing: Space.lg) {
+                    Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([profile.gameFolder]) }
+                    if let manual = model.gameArt[profile.game]?.manual {
+                        Button("Manual") { NSWorkspace.shared.open(manual) }
+                            .help("Open the game's manual from your media folder")
+                    }
+                }
+                .buttonStyle(.borderless)
             }
         }
         .padding(Space.section)
@@ -307,6 +338,8 @@ enum SeedData {
             model.context.insert(practice)
             try? model.context.save()
         }
+        addPlaceholderArt()
+        model.refreshArt()
         let log = model.log
         log.post(.info, "Checked the ROM: Metroid Fusion (USA)", source: "ROM")
         log.post(.info, "Building MetroidFusionRecomp, recipe 2026.12.02", source: "Build")
@@ -314,6 +347,43 @@ enum SeedData {
         log.post(.info, "Metroid Fusion 2026.12.02 is ready", source: "Build")
         log.post(.info, "Started the game", source: "Play")
         log.post(.error, "The game ended after 81 s with status 134", source: "Play")
+    }
+
+    /// Our own stand-ins for the player's media (S-043) and an emulator save (S-044), in the test data folder.
+    /// Snapshots never show the owner's art.
+    static func addPlaceholderArt() {
+        let root = DataFolder.url.appending(path: "SeedArt/gba", directoryHint: .isDirectory)
+        for game in Game.allCases {
+            let name = game.releaseNames[0]
+            let hue: (NSColor, NSColor) = game == .fusion
+                ? (NSColor(red: 0.07, green: 0.25, blue: 0.55, alpha: 1), NSColor(red: 0.35, green: 0.12, blue: 0.45, alpha: 1))
+                : (NSColor(red: 0.55, green: 0.18, blue: 0.08, alpha: 1), NSColor(red: 0.85, green: 0.55, blue: 0.12, alpha: 1))
+            writePNG(size: NSSize(width: 1600, height: 900), to: root.appending(path: "fanart/\(name).png")) { rect in
+                NSGradient(starting: hue.0, ending: hue.1)?.draw(in: rect, angle: 30)
+                NSColor.white.withAlphaComponent(0.12).setFill()
+                for i in 0..<14 { NSBezierPath(ovalIn: NSRect(x: CGFloat(i * 120), y: CGFloat((i * 197) % 700), width: 90, height: 90)).fill() }  // grid: ok drawing placeholder art, not layout
+            }
+            writePNG(size: NSSize(width: 900, height: 260), to: root.appending(path: "logos/\(name).png")) { rect in
+                let text = NSAttributedString(string: game == .fusion ? "FUSION" : "ZERO MISSION", attributes: [
+                    .font: NSFont.systemFont(ofSize: 120, weight: .black), .foregroundColor: NSColor.white])
+                let size = text.size()
+                text.draw(at: NSPoint(x: (rect.width - size.width) / 2, y: (rect.height - size.height) / 2))
+            }
+            writePNG(size: NSSize(width: 300, height: 300), to: root.appending(path: "2dboxes/\(name).png")) { rect in
+                NSGradient(starting: hue.1, ending: hue.0)?.draw(in: NSBezierPath(roundedRect: rect.insetBy(dx: 20, dy: 20), xRadius: 30, yRadius: 30), angle: 90)
+            }
+            let save = DataFolder.url.appending(path: "Emulation/Saves/gba/\(game == .fusion ? name : "Metroid - Zero Mission (USA)").srm")
+            try? FileManager.default.createDirectory(at: save.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try? Data(repeating: 3, count: SaveImport.size).write(to: save)
+        }
+    }
+
+    private static func writePNG(size: NSSize, to url: URL, draw: @escaping (NSRect) -> Void) {
+        guard !FileManager.default.fileExists(atPath: url.path) else { return }
+        let image = NSImage(size: size, flipped: false) { rect in draw(rect); return true }
+        guard let tiff = image.tiffRepresentation, let png = NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:]) else { return }
+        try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? png.write(to: url)
     }
 
     /// A short made-up game log in the game's own style, for the log sheet snapshot.

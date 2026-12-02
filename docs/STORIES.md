@@ -196,7 +196,7 @@ Acceptance:
 UX:
 - Surface: sidebar section "Games" (the two games), then Profiles and Log. ⌘1 and ⌘2 open the games.
 - Words: page titles are the game names; default profile names "Metroid Fusion", "Metroid Zero Mission".
-Status: done (2026-12-02; snapshots pending with S-043)
+Status: done (2026-12-02; snapshots light and dark, grid and layout checks pass)
 
 ### S-043 My game art, read where it is
 As the player, the launcher shows the box art, logo and fan art I already have for each game, from my
@@ -211,7 +211,7 @@ Acceptance:
 - [snap] With art, the Play page shows the fan art as a backdrop, the logo instead of the title, and
   Manual opens the PDF; without art it looks as before. Snapshots use our own placeholder images.
 - [manual] No art file is copied into the data folder, the app, the repo or a report.
-Status: todo
+Status: done (2026-12-02; self-test finds the placeholder art, copies nothing, turns off; snapshots)
 
 ### S-044 Bring my emulator save in one click
 As the player, Import Save suggests the save my emulator already has for this game.
@@ -220,7 +220,7 @@ Depends: S-006, S-042
 Acceptance:
 - [unit] It looks for `<rom name>.srm` or `.sav` next to the ROM, in `~/Emulation/Saves/gba` and in RetroArch's saves.
 - [self] Choosing it backs up the profile's save, then replaces it (S-006).
-Status: todo
+Status: done (2026-12-02; self-test offers and imports an emulator save after a backup, refuses a wrong size)
 
 ### S-045 Zero Mission's sprite colours
 As the player, Zero Mission's semi-transparent sprites look as on a GBA: our gbarecomp patch carries the

@@ -1,6 +1,7 @@
 import AppKit
 import MetroidAdvanceLauncherPlusKit
 import SwiftUI
+import UniformTypeIdentifiers
 
 extension DataFolder {
     /// `Backups/<profile id>/`: zipped copies of a profile's saves (S-033).
@@ -13,7 +14,7 @@ extension SaveBackup.Failure {
     var message: String {
         switch self {
         case .noSaves: String(localized: "This profile has no saves yet. Play and save once, then back up.")
-        case .notABackup: String(localized: "This zip has no Metroid Fusion save in it.")
+        case .notABackup: String(localized: "This zip has no game save in it.")
         case .failed(let reason): String(localized: "Unable to finish: \(reason)")
         }
     }
@@ -81,6 +82,51 @@ extension AppModel {
     }
 }
 
+extension SaveImport.Problem {
+    @MainActor var message: String {
+        switch self {
+        case .unreadable: String(localized: "Unable to read this save.")
+        case .wrongSize(let size):
+            String(localized: "This save is \(size.formatted(.byteCount(style: .file).locale(.app))); a Game Boy Advance Metroid save is 32 KB.")
+        }
+    }
+}
+
+/// S-006, S-044: an emulator's save into a profile.
+extension AppModel {
+    /// The emulator saves found for the profile's game, newest first.
+    func emulatorSaves(for profile: Profile) -> [URL] {
+        SaveImport.candidates(for: profile.game, rom: rom(for: profile.game)?.url, home: Store.isOverridden ? DataFolder.url : FileManager.default.homeDirectoryForCurrentUser)
+    }
+
+    /// Backs up the profile's saves, then puts the emulator's save in place of the game's own.
+    @discardableResult
+    func importSave(_ profile: Profile, from file: URL) async -> Bool {
+        guard game?.profileID != profile.uuid, !backingUp else { return false }
+        backupError = nil
+        backupMessage = nil
+        let scoped = file.startAccessingSecurityScopedResource()
+        defer { if scoped { file.stopAccessingSecurityScopedResource() } }
+        let data: Data
+        do throws(SaveImport.Problem) { data = try SaveImport.read(file) } catch {
+            log.post(.warning, "Import save \(file.path): \(error)", source: "Backups")
+            backupError = error.message
+            return false
+        }
+        if ProfileFiles.hasSaves(game: profile.gameFolder), await backUpSaves(profile, label: String(localized: "before import")) == nil { return false }
+        do {
+            try SaveImport.install(data, as: profile.saveFile)
+        } catch {
+            log.post(.error, "Import save into \(profile.name): \(error)", source: "Backups")
+            backupError = String(localized: "Unable to finish: \(error.localizedDescription)")
+            return false
+        }
+        log.post(.info, "Imported \(file.path) into \(profile.name)", source: "Backups")
+        backupMessage = String(localized: "Imported \(file.lastPathComponent). The save from before is in the list, marked “before import”.")
+        return true
+    }
+}
+
 /// The save backups of one profile (S-033): back up now, restore one (asks first), restore from a zip.
 struct SavesSheet: View {
     @Environment(AppModel.self) private var model
@@ -90,6 +136,9 @@ struct SavesSheet: View {
     @State private var selection: URL?
     @State private var confirmRestore: URL?
     @State private var choosingFile = false
+    @State private var emulatorSaves: [URL] = []
+    @State private var confirmImport: URL?
+    @State private var choosingSave = false
 
     private var playingThis: Bool { model.game?.profileID == profile.uuid }
 
@@ -145,6 +194,21 @@ struct SavesSheet: View {
                 Button("Restore from File…") { choosingFile = true }
                     .help("Restore saves from a zip, such as a backup from another Mac")
                     .disabled(playingThis)
+                Menu("Import Save") {
+                    if !emulatorSaves.isEmpty {
+                        Section("Found on This Mac") {
+                            ForEach(emulatorSaves, id: \.self) { save in
+                                Button { confirmImport = save } label: {
+                                    Text(verbatim: "\(save.lastPathComponent) (\(save.deletingLastPathComponent().lastPathComponent))")
+                                }
+                            }
+                        }
+                    }
+                    Button("Choose File…") { choosingSave = true }
+                }
+                .fixedSize()
+                .help("Bring a save from mGBA, RetroArch or another emulator into this profile")
+                .disabled(playingThis)
                 Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([DataFolder.backups(for: profile.uuid)]) }
                     .disabled(backups.isEmpty)
                 Spacer()
@@ -171,14 +235,33 @@ struct SavesSheet: View {
         .fileImporter(isPresented: $choosingFile, allowedContentTypes: [.zip]) { result in
             if case .success(let url) = result { confirmRestore = url }
         }
+        .confirmationDialog("Replace this profile's save?", isPresented: Binding(get: { confirmImport != nil }, set: { if !$0 { confirmImport = nil } })) {
+            Button("Replace") {
+                if let save = confirmImport { Task { await model.importSave(profile, from: save); reload() } }
+            }
+            .keyboardShortcut(.defaultAction)
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("The save of \(profile.name) is replaced by \(confirmImport?.lastPathComponent ?? ""). A backup is made first.")
+        }
+        .background {
+            // A second importer on the same view doesn't open; this one lives on its own.
+            Color.clear.fileImporter(isPresented: $choosingSave, allowedContentTypes: SavesSheet.saveTypes) { result in
+                if case .success(let url) = result { confirmImport = url }
+            }
+        }
         .onExitCommand { dismiss() }
         .task { reload() }
         .onChange(of: model.backingUp) { if !model.backingUp { reload() } }
         .noInitialFocus()
     }
 
+    /// .srm and .sav, any type the system gives them.
+    static let saveTypes: [UTType] = [UTType(filenameExtension: "srm"), UTType(filenameExtension: "sav")].compactMap { $0 } + [.data]
+
     private func reload() {
         backups = SaveBackup.list(in: DataFolder.backups(for: profile.uuid))
+        emulatorSaves = model.emulatorSaves(for: profile)
         if let selection, !backups.contains(where: { $0.url == selection }) { self.selection = nil }
     }
 }
