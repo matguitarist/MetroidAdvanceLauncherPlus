@@ -1,0 +1,42 @@
+// swift-tools-version: 6.2
+import PackageDescription
+
+let package = Package(
+    name: "FusionLauncherPlus",
+    platforms: [.macOS(.v26)],
+    dependencies: [
+        .package(url: "https://github.com/sparkle-project/Sparkle", from: "2.6.0"),
+        // The Log page's viewer, shared by my Mac apps.
+        .package(url: "https://github.com/matguitarist/LogKit", from: "0.6.0"),
+        // Runs zip, the game's --help and the tests' tools, with output read safely, shared by my Mac apps.
+        .package(url: "https://github.com/matguitarist/ProcessKit", from: "0.2.1"),
+        // Save backups, the release zip, and ROMs and mod files read out of a .zip or .7z, shared by my Mac apps.
+        .package(url: "https://github.com/matguitarist/ArchiveKit", from: "0.2.0"),
+        // The ROM archive reads and, in S-002, the build tools checked against their SHA-256, shared by my apps.
+        .package(url: "https://github.com/matguitarist/DownloadKit", from: "0.2.0"),
+        // Moving the data folder to another disk without losing a file, shared by my Mac apps.
+        .package(url: "https://github.com/matguitarist/FileKit", from: "0.2.0"),
+        // The self-test's lines and exit code, the snapshots and the /tmp guard, shared by my Mac apps.
+        .package(url: "https://github.com/matguitarist/AppTestKit", from: "0.2.0"),
+    ],
+    targets: [
+        // Rules and data logic with no SwiftUI, so tests run without the app.
+        .target(name: "FusionLauncherPlusKit", dependencies: [.product(name: "LogKit", package: "LogKit"),
+                                                         .product(name: "ProcessKit", package: "ProcessKit"),
+                                                         .product(name: "ArchiveKit", package: "ArchiveKit"),
+                                                         .product(name: "DownloadKit", package: "DownloadKit")]),
+        .executableTarget(
+            name: "FusionLauncherPlus",
+            dependencies: ["FusionLauncherPlusKit", .product(name: "Sparkle", package: "Sparkle"),
+                           .product(name: "LogKitUI", package: "LogKit"), .product(name: "ProcessKit", package: "ProcessKit"),
+                           .product(name: "ArchiveKit", package: "ArchiveKit"), .product(name: "DownloadKit", package: "DownloadKit"),
+                           .product(name: "FileKit", package: "FileKit"), .product(name: "AppTestKit", package: "AppTestKit")],
+            // App code runs on the main thread unless you say otherwise.
+            swiftSettings: [.defaultIsolation(MainActor.self)],
+            // Sparkle.framework sits in Contents/Frameworks (build.sh copies it).
+            linkerSettings: [.unsafeFlags(["-Xlinker", "-rpath", "-Xlinker", "@executable_path/../Frameworks"])]
+        ),
+        .testTarget(name: "FusionLauncherPlusKitTests", dependencies: ["FusionLauncherPlusKit", .product(name: "ProcessKit", package: "ProcessKit"),
+                                                                .product(name: "DownloadKit", package: "DownloadKit")]),
+    ]
+)

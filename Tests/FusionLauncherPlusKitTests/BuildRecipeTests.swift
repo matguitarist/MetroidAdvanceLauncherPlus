@@ -1,0 +1,66 @@
+import Foundation
+import ProcessKit
+import Testing
+@testable import FusionLauncherPlusKit
+
+/// S-003. The bundled recipe and the pieces of the build that run without the network or a ROM.
+@Suite struct BuildRecipeTests {
+    @Test func theRecipePinsEverySourceOnce() {
+        let recipe = BuildRecipe.bundled
+        #expect(recipe.title.name == "MetroidFusionRecomp" && recipe.title.path.isEmpty)
+        #expect(recipe.sources.allSatisfy { $0.commit.count == 40 && $0.commit.allSatisfy(\.isHexDigit) })
+        #expect(Set(recipe.sources.map(\.path)).count == recipe.sources.count)
+        #expect(recipe.sources.contains { $0.path == "gbarecomp" } && recipe.sources.contains { $0.path == ".deps/tomlplusplus" })
+        // The title goes first: the others are checked out inside it.
+        #expect(recipe.sources.first?.path == "")
+    }
+
+    @Test func theRecipeRoundTripsAsJSON() throws {
+        let data = try JSONEncoder().encode(BuildRecipe.bundled)
+        #expect(try JSONDecoder().decode(BuildRecipe.self, from: data) == BuildRecipe.bundled)
+    }
+
+    @Test func ninjaProgressIsRead() {
+        #expect(GameBuilder.ninjaProgress("[12/138] Building CXX object x.o") ?? (0, 0) == (12, 138))
+        #expect(GameBuilder.ninjaProgress("[0/0] nothing") == nil)
+        #expect(GameBuilder.ninjaProgress("-- Configuring done") == nil)
+    }
+
+    /// The title's CMakeLists.txt as it starts at the pinned commit.
+    static let titleCMakeLists = """
+    cmake_minimum_required(VERSION 3.20)
+    project(MetroidFusionRecomp C CXX)
+    set(CMAKE_C_STANDARD 11)
+    set(CMAKE_CXX_STANDARD 20)
+    set(CMAKE_CXX_STANDARD_REQUIRED ON)
+    set(GBARECOMP_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/gbarecomp" CACHE PATH "Pinned project framework")
+    set(GBARECOMP_GENERATED_BIOS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/generated/bios" CACHE PATH "Local BIOS translation")
+    set(GBARECOMP_TOMLPP_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/.deps/tomlplusplus" CACHE PATH "Pinned local toml++")
+    set(RECOMP_UI_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/recomp-ui" CACHE PATH "Pinned launcher UI")
+    set(GBARECOMP_SELFHEAL_RECOMPILE_DEFAULT OFF CACHE BOOL "Preview uses interpreter fallback without a compiler" FORCE)
+    if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/generated/cart/dispatch_table.cpp" OR
+       NOT EXISTS "${GBARECOMP_GENERATED_BIOS_DIR}/bios_recompiled.cpp")
+        message(FATAL_ERROR "Run tools/regen.ps1 first")
+    endif()
+    add_subdirectory("${GBARECOMP_ROOT}" framework EXCLUDE_FROM_ALL)
+    # Do not bake this developer checkout into portable executables. Local
+    """
+
+    @Test func theNoBIOSPatchAppliesOnceToTheTitle() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "BuildRecipeTests-\(UUID())", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        try Data((Self.titleCMakeLists + "\n").utf8).write(to: folder.appending(path: "CMakeLists.txt"))
+        _ = try Shell.runSync("/usr/bin/git", ["init", "-q"], options: Shell.Options(directory: folder)).check()
+        let builder = GameBuilder(recipe: BuildRecipe.bundled, work: folder.appending(path: "work"),
+                                  tools: .init(cmake: URL(fileURLWithPath: "/x"), ninja: URL(fileURLWithPath: "/x"),
+                                               sdl2Include: URL(fileURLWithPath: "/x"), sdl2Library: URL(fileURLWithPath: "/x")))
+        // The builder's source folder is <work>/source: point it at the fixture.
+        try FileManager.default.createDirectory(at: builder.work, withIntermediateDirectories: true)
+        try FileManager.default.createSymbolicLink(at: builder.source, withDestinationURL: folder)
+        try await builder.applyPatches(log: { _ in })
+        let patched = try String(contentsOf: folder.appending(path: "CMakeLists.txt"), encoding: .utf8)
+        #expect(!patched.contains("bios_recompiled.cpp") && patched.contains("generated/cart/dispatch_table.cpp"))
+        try await builder.applyPatches(log: { _ in })  // a second time is a no-op, not a failure
+    }
+}

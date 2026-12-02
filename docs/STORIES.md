@@ -1,0 +1,250 @@
+# Fusion Launcher Plus — Stories
+
+Source: `docs/BRIEF.md`, `docs/research/recomp.md`. No reference screenshots; `Screens:` names the
+snapshot pages that show each story. Thimble tasks live in "Fusion Launcher Plus Roadmap"; their notes
+start with `Story: S-xxx`. Each story starts from SM Launcher Plus's story of the same job
+(`~/Developer/SMLauncherPlus`); port and rename its code.
+
+Snapshot pages: `welcome`, `welcome-checking`, `welcome-error`, `tools-needed`, `build-progress`,
+`build-failed`, `play`, `play-running`, `play-failed`, `log-sheet`, `update-banner`,
+`settings-display`, `settings-sound`, `settings-controls`, `settings-general`, `profiles`,
+`profiles-delete`, `saves`.
+
+## M1 Build and play (0.1.0)
+
+### S-001 Pick my Metroid Fusion ROM
+As the player, on first launch I drop my ROM onto the welcome page, or click Choose…, and Fusion
+Launcher Plus checks that it's the supported one.
+Screens: welcome, welcome-checking, welcome-error
+Acceptance:
+- [unit] A file of 8,388,608 bytes with SHA-1 `ca33f434…fe87` and header code `AMTE` is accepted;
+  anything else is rejected with the reason (wrong size, other region, patched ROM, not a ROM).
+- [unit] A `.zip` or `.7z` holding one `.gba` is checked without unpacking to disk (ArchiveKit).
+- [snap] Checking shows a spinner; a wrong file shows the reason inline with Choose Another….
+- [self] The ROM is kept as a security-scoped bookmark and survives a restart; it's never copied.
+UX:
+- Flow: first launch -> welcome page with drop zone -> drop or Choose… (⌘O, open panel filtered to .gba, .zip, .7z) -> "Checking your ROM…" -> accepted: checkmark, "Metroid Fusion (USA) found", Build Game button focused. Way back: Choose Another….
+- Surface: the welcome page fills the window until a profile exists; no sheet.
+- States: empty "Play Metroid Fusion natively on this Mac. Drop your ROM here, or choose it."; loading "Checking your ROM…"; error inline: "This ROM isn't the supported version. Fusion Launcher Plus needs Metroid Fusion (USA)." / "This ROM has been patched. Use an unmodified copy."; done: checkmark + file name (middle-truncated, full path in tooltip).
+- Words: "Choose…", "Choose Another…", "Build Game"; note under the zone: "Your ROM stays where it is. Nothing is uploaded."
+- Access: the drop zone is a button ("Choose your ROM"); status changes are announced; the error has an icon and words, not only red.
+Status: todo
+
+### S-002 Get the build tools
+As the player, before the first build Fusion Launcher Plus checks for Apple's Command Line Tools and
+fetches the rest of what the build needs.
+Screens: tools-needed, build-progress
+Depends: S-001
+Acceptance:
+- [unit] `xcode-select -p` and `clang --version` decide whether the Command Line Tools are there.
+- [self] Missing tools show a page with Install Command Line Tools, which runs `xcode-select --install`
+  and rechecks when the app comes back to the front.
+- [unit] cmake and ninja come from the recipe's pinned URLs with SHA-256 checked before use
+  (DownloadKit) and are kept in `Tools/<name>-<version>/`; SDL2 and FreeType ship inside the app.
+- [unit] A verified tool already in `Tools/` is reused; a mismatch deletes it and says so.
+UX:
+- Flow: Build Game -> tools missing -> "Fusion Launcher Plus needs Apple's Command Line Tools to build the game." Install Command Line Tools -> macOS's installer -> back -> recheck -> build continues.
+- Surface: a page in place of the welcome page (a step the player must take), not an alert.
+- States: checking; missing; installing ("Finish the installation in the window macOS opened."); ready.
+- Words: "Install Command Line Tools", "Check Again"; help line: "Free from Apple, about 1 GB, installed once."
+- Access: the page's main button is the default; state changes announced.
+Status: todo
+
+### S-003 Build the game from my ROM
+As the player, Fusion Launcher Plus fetches the pinned sources, generates the game from my ROM and
+compiles it, showing each step.
+Screens: build-progress, build-failed
+Depends: S-002
+Acceptance:
+- [unit] Sources are fetched at the recipe's exact commits (MetroidFusionRecomp, gbarecomp and its
+  three submodules, recomp-ui, toml++) into `Sources/<recipe>/` and their commits checked.
+- [unit] Our patches (`patches/`, starting with the BIOS check in CMakeLists.txt) apply cleanly or the
+  build stops with the reason.
+- [unit] The build runs `gba_recompile` on the ROM, then CMake with `GBARECOMP_BIOS_IMPLEMENTATION=HLE`
+  and an empty BIOS folder; no BIOS is asked for or read.
+- [self] On this Mac a clean build finishes and the game passes a headless smoke run
+  (`--no-window --frames 600`, exit 0, FULLY_STATIC).
+- [unit] Generated sources and build files stay under the profile's `build/`; nothing is uploaded.
+- [snap] Progress lists steps with a bar for the compile; a failure shows the step, the last lines of
+  the log, Show Log and Try Again.
+UX:
+- Flow: Build Game -> build progress page with steps "Getting the sources", "Generating the game from your ROM", "Compiling (about a minute)", "Checking the game" -> checkmarks -> S-004. Way back: Cancel (stops the processes, removes partial files, returns to the welcome page).
+- Surface: the progress page replaces the welcome page (a task the player watches).
+- States: determinate bar on Compiling ("Compiling — 96 of 138"); offline: "Unable to reach GitHub. Check your connection, then try again."; failed: step name + reason, Show Log, Try Again.
+- Words: "Cancel", "Try Again", "Show Log".
+- Access: the bar has a label and value; step changes announced; Escape = Cancel.
+Status: todo
+
+### S-004 Make a playable profile
+As the player, the built game goes into a profile with its own saves and settings.
+Screens: build-progress, play
+Depends: S-003
+Acceptance:
+- [unit] The executable and its `assets/` are copied to `Profiles/<id>/game/`; `profile.json` records the
+  recipe version, built date and the ROM's SHA-1.
+- [self] The game runs from the profile with no quarantine flag and no Gatekeeper prompt.
+- [self] The build folder is removed after success, or kept with Keep Build Files in Settings › General.
+UX:
+- Flow: last build step -> the window switches to the Play page with the new profile selected.
+- Surface: no extra screen; failure stays on the progress page.
+- States: error: "Fusion Launcher Plus couldn't set up the game. <reason>" with Try Again and Show Log.
+- Words: profile default name "Metroid Fusion".
+- Access: focus moves to Play.
+Status: todo
+
+### S-005 Play
+As the player, I press Play and the game starts with my ROM, straight into the game.
+Screens: play, play-running
+Depends: S-004
+Acceptance:
+- [unit] The launch command is `--rom <rom> --bios-hle --save <profile>/saves/metroid_fusion_usa.sav
+  --no-launcher`, run from the profile's `game/` folder.
+- [self] A ROM in a `.zip` or `.7z` is unpacked at Play into a private temp folder (mode 700) and
+  deleted when the game quits; leftovers are removed at the next launch (as in SM Launcher Plus).
+- [snap] While running, Play becomes "Playing…" with a Stop button and a running timer.
+- [self] Play time and last played are saved when the game exits.
+UX:
+- Flow: Play page -> Play (Return) -> Fusion Launcher Plus stays open beside the game; button shows "Playing…" -> game exits -> back to Play. Way back: Stop asks "Stop the game? Progress since your last save is lost." (Stop / Keep Playing).
+- Surface: Play page: header art, profile name, recipe version, last played, big Play button.
+- States: running; ROM missing: "Your ROM moved. Choose it again." with Choose….
+- Words: "Play", "Playing…", "Stop".
+- Access: Play is the default button; ⌘R also plays.
+Status: todo
+
+### S-006 Bring my save from RetroArch or another emulator
+As the player, I import a Metroid Fusion save (`.srm` or `.sav`, 32 KiB) into a profile.
+Screens: saves
+Depends: S-004
+Acceptance:
+- [unit] A 32,768-byte file is accepted; other sizes are refused with the reason.
+- [unit] The current save is backed up first (S-033's format), then replaced.
+- [live] The owner's RetroArch `.srm` loads in game (checked by hand 2026-12-02).
+UX:
+- Flow: Profiles or Play › Saves… -> Import Save… -> open panel (.srm, .sav) -> "Replace this profile's save? A backup is made first." (Replace / Cancel) -> done.
+- Surface: a confirmation alert (it replaces data); the rest inline in the saves sheet.
+- Words: "Import Save…", "Replace".
+Status: todo
+
+### S-007 See why the game stopped
+As the player, when the game quits with an error Fusion Launcher Plus tells me and shows the log.
+Screens: play-failed, log-sheet
+Depends: S-005
+Acceptance:
+- [unit] An exit code other than 0 (134 is an abort) counts as a failure; the last stderr lines are kept.
+- [snap] The Play page shows "The game stopped unexpectedly" with Show Log and Report a Problem.
+- [self] Report a Problem zips the session log, `diagnostics/`, `recomp_coverage_AMTE.json` and the
+  crash report (never the ROM or generated sources) and reveals the zip in Finder.
+UX:
+- Flow: game exits with error -> inline banner on Play -> Show Log opens the log sheet (LogKit viewer) -> Close. Report a Problem -> zip saved to Desktop and revealed.
+- Surface: banner inline (not an alert); log in a sheet.
+- States: no log: "The game left no log."
+- Words: "Show Log", "Report a Problem", "Close".
+- Access: banner announced; the log sheet is searchable with ⌘F.
+Status: todo
+
+### S-008 Bundle nothing, credit everything
+As the player, About and the README credit MetroidFusionRecomp, gbarecomp, recomp-ui and the
+metroidret decomp with their licenses, and say Fusion Launcher Plus ships no game files.
+Screens: settings-general
+Acceptance:
+- [self] About shows the recipe version and its commits, linking to each project and license.
+- [manual] README and README.fr.md say the ROM, a BIOS, Nintendo art and code generated from the ROM
+  are never included or uploaded.
+Status: todo
+
+## M2 Tune the game (0.1.0)
+
+### S-010 Display settings
+As the player, I set fullscreen, scale, filter (nearest or linear) and VSync from Settings › Display.
+Screens: settings-display
+Depends: S-004
+Acceptance:
+- [unit] Changes are written to the profile's `config.ini` keeping unknown keys, comments and order.
+- [self] The game starts with the chosen settings. [U] which keys the Fusion build reads.
+Status: todo
+
+### S-011 Sound
+As the player, I set volume and turn audio on or off.
+Screens: settings-sound
+Acceptance:
+- [unit] The volume key is written and clamped; the game's `--volume` matches it.
+Status: todo
+
+### S-012 Controller and keys
+As the player, I see which controller is connected, remap buttons and keys, and choose which button
+is Turbo (or none).
+Screens: settings-controls
+Acceptance:
+- [unit] `keybinds.ini` and the `[KeyMap]`/hotkey keys round-trip without loss.
+- [self] A connected controller is named (GameController framework).
+- [self] Turbo can be moved off the R trigger.
+Status: todo
+
+### S-013 Move the data folder
+As the player, I move Fusion Launcher Plus's data folder to another drive in Settings › General.
+Screens: settings-general
+Acceptance:
+- [unit] Profiles, sources, tools and downloads are moved; a failed move leaves the old folder intact (FileKit).
+Status: todo
+
+## M3 Stay current (0.2.0)
+
+### S-030 See that a newer recipe is available
+As the player, the Play page shows when a newer tested recipe exists (newer gbarecomp or title commits),
+with its notes.
+Screens: update-banner
+Acceptance:
+- [unit] Recipes are read from this repo's GitHub releases at most once a day; versions are compared.
+- [unit] A recipe is offered only if it's marked tested (built and played on the owner's Mac).
+- [snap] Banner "A new build of Metroid Fusion is ready" with What's New and Rebuild.
+Status: todo
+
+### S-031 Rebuild a profile in one click
+As the player, Rebuild builds the new recipe into the same profile and keeps my saves and settings.
+Screens: build-progress
+Depends: S-030, S-003
+Acceptance:
+- [unit] `saves/`, `config.ini` (merged with new keys), `keybinds.ini` and `logs/` survive; the old game
+  is kept until the new one starts once.
+- [self] Roll Back returns to the previous build.
+Status: todo
+
+### S-032 Manage profiles
+As the player, I rename, duplicate, show in Finder and delete profiles (optionally keeping saves).
+Screens: profiles, profiles-delete
+Status: todo
+
+### S-033 Back up and restore saves
+As the player, I back up the save and restore it, and a backup is made before each rebuild.
+Screens: saves
+Acceptance:
+- [unit] A backup is a dated zip of `saves/` (ArchiveKit); a second one the same minute gets " 2".
+- [unit] Restore swaps the saves in only when the zip unpacked whole.
+- [self] Rebuild backs up the saves first; if that fails, nothing is rebuilt.
+- [self] The game writes its battery save while playing (gbarecomp flushes periodically), so a crash
+  loses at most the last few seconds.
+Status: todo
+
+### S-034 Publish a recipe (owner)
+As the owner, `tools/new-recipe.sh` pins the current upstream commits, builds and runs the headless
+smoke test, and drafts a release with the recipe JSON for me to publish after playing it.
+Acceptance:
+- [unit] The recipe JSON lists every commit, patch hash and tool SHA-256; nothing ROM-derived.
+- [manual] I play the new build to a save room before marking it tested.
+Status: todo
+
+## Later
+- Mods: `.gbamod` packages, once MetroidFusionRecomp turns on `GBARECOMP_ENABLE_MODS` (or our patch does).
+- Widescreen and HD: gbarecomp has the pieces (view width, internal resolution); needs per-game work.
+- Release build profile (`-O3`) by default, if the quick build isn't smooth enough on older M1s.
+- Windows and Linux launcher (C# Avalonia).
+- Game Mode, a CLI for agents.
+- Sparkle self-update, signing and notarization (as SM Launcher Plus).
+- Send our macOS findings and the BIOS-check patch upstream to MetroidFusionRecomp.
+
+## Dropped
+- Asking for a GBA BIOS: gbarecomp's BIOS HLE needs none (research [V]).
+- ez-me/gba-bios (Normmatt replacement): not needed, GPL-2.0, and gbarecomp calls it a reference only.
+- Publishing a prebuilt game: it would distribute code generated from the ROM (owner's choice 2026-12-02).
+- The title's pinned gbarecomp: crashes about a minute in on macOS.
+- MetroidFusionRecomp's own Windows release zip: Windows only.

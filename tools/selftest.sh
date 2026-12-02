@@ -1,0 +1,10 @@
+#!/bin/zsh
+# Runs the in-app self-test against a fresh store in /tmp. Exit code 0 when every check passed.
+# Set FUSION_ROM_PATH to your own ROM (.gba, .zip or .7z) to check it too; it is read in place.
+# With APP_SELFTEST_BUILD=1 as well, the game is built from it (a minute or two) and played headless.
+set -u
+rm -rf ~/Library/Saved\ Application\ State/com.mathieu.fusionlauncherplus.savedState
+store=/tmp/FusionLauncherPlus-self.store
+rm -f $store $store-shm $store-wal ${store:r}.log
+rm -rf ${store:r}-data
+APP_STORE=$store ~/Applications/FusionLauncherPlus.app/Contents/MacOS/FusionLauncherPlus --selftest

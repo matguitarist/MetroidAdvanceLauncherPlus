@@ -1,0 +1,52 @@
+# Fusion Launcher Plus
+
+A native Apple silicon Mac launcher in SwiftUI that builds MetroidFusionRecomp (a native port of
+Metroid Fusion) on the player's own Mac from their own ROM, then plays it, keeping saves across
+profiles. The third sibling of AM2R Launcher Plus and SM Launcher Plus.
+
+Shared rules for my Mac apps (build and check, design rules, skills, git):
+@~/.claude/mac-app-conventions.md
+
+Shared rules for how every project is laid out and named:
+@~/.claude/project-layout.md
+
+## Layout
+
+- `Sources/FusionLauncherPlus/` the app. `App.swift` has the window, menus, and the database location.
+- `Sources/FusionLauncherPlusKit/` rules and data logic with no SwiftUI. Tests in `Tests/FusionLauncherPlusKitTests/`.
+- `Package.swift` a Swift package. There is no Xcode project.
+- `build.sh` builds, signs, and installs `~/Applications/FusionLauncherPlus.app`.
+- Release: `tools/release.sh <version>` (settings in `release.conf`, version in `Info.plist.in`). Use the mac-release skill.
+- `Icon/AppIcon.icon` the app icon, an Icon Composer file (JSON plus SVG layers). `build.sh` compiles it with `tools/make_icon.sh`; `tools/icon_review.sh` renders every look into one PNG.
+- `docs/` the brief, the screen index, and the user stories, when they exist.
+
+## Start from SM Launcher Plus
+
+`~/Developer/SMLauncherPlus` has the same flow and most of this code came from it. Before you code a
+story, read its version there, then port and rename rather than write new code. What differs here:
+
+- **Built, not downloaded.** Upstream ships Windows only, and code generated from the ROM may never be
+  published, so `Kit/GameBuilder.swift` builds the game on the player's Mac from `Kit/BuildRecipe.swift`
+  (every source pinned to a commit, plus the patches). Bump the recipe's `version` when a pin changes.
+- **gbarecomp upstream, not the title's pin.** The pin MetroidFusionRecomp names crashes about a minute
+  in ("generated call-return stack overflow"); upstream 63af0ae runs FULLY_STATIC. See `docs/research/recomp.md`.
+- **No BIOS.** Configure with `-DGBARECOMP_BIOS_IMPLEMENTATION=HLE` and an empty generated BIOS folder,
+  run with `--bios-hle`; the recipe's `no-bios-check` patch drops the title's bios_recompiled.cpp check.
+- **No mods, filters, Display, Sound or Controls tabs, game updates or roll back** yet (M2 and M3 in
+  `docs/STORIES.md`). The game's own launcher UI is skipped with `--no-launcher`.
+- **The ROM** is a .gba checked by size, GBA header (game code AMTE) and SHA-1.
+
+`Kit/` means `Sources/FusionLauncherPlusKit/`; the rest is in `Sources/FusionLauncherPlus/`. SM's
+`docs/FIXLOG.md` lists bugs already fixed there; don't bring them back.
+
+## Checks specific to this app
+
+- `APP_SNAPSHOT_MIN=1 tools/snap.sh` shoots the window at its smallest size.
+- `FUSION_ROM_PATH=<rom> APP_SELFTEST_BUILD=1 tools/selftest.sh` builds the game for real (about a
+  minute and a half, needs the network) and plays 300 frames headless.
+- Never test against the real database, `~/Library/Application Support/FusionLauncherPlus/FusionLauncherPlus.store`.
+- Never copy, ship, upload or download the ROM, a BIOS, any Nintendo art, or code generated from the
+  ROM. The player's ROM is read where it is. A ROM in a .zip or .7z is unpacked into a private temp
+  folder (mode 700) for the build or the run and deleted after; a plain .gba is passed in place.
+  The build's generated sources stay in the builds folder on the player's Mac and are removed after.
+- Building needs Command Line Tools, CMake, Ninja and SDL2 (Homebrew for now, S-002).
