@@ -214,7 +214,7 @@ struct SoundSettingsView: View {
                 }
             }
             if model.currentProfile?.game == .zeroMission {
-                Toggle(isOn: $settings.clearerMusic) {
+                Toggle(isOn: $settings[.clearerMusic]) {
                     Text("Clearer music")
                     Text("Mixes the music at 21 kHz instead of 13 kHz, as Metroid Zero Mission Redux does.")
                 }
@@ -245,7 +245,7 @@ struct SoundSettingsView: View {
     }
 
     private var lowHealthBeep: Binding<Bool> {
-        Binding { !settings.quietLowHealth } set: { settings.quietLowHealth = !$0 }
+        Binding { !settings[.quietLowHealth] } set: { settings[.quietLowHealth] = !$0 }
     }
 
     private var volume: Binding<Double> {
@@ -256,7 +256,7 @@ struct SoundSettingsView: View {
 
     private func load(_ profile: Profile) {
         loadedFor = nil
-        settings = SoundSettings.read(game: profile.gameFolder)
+        settings = SoundSettings.read(game: profile.gameFolder, switches: profile.game.soundSwitches)
         saveError = nil
         loadedFor = profile.uuid
     }

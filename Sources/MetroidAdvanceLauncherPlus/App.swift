@@ -244,7 +244,7 @@ final class AppModel {
         let result = await Task.detached(priority: .userInitiated) { () async -> Result<ROMCheck.ROM, ROMCheck.Problem> in
             let scoped = url.startAccessingSecurityScopedResource()
             defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-            do throws(ROMCheck.Problem) { return .success(try await ROMCheck.check(url)) } catch { return .failure(error) }
+            do throws(ROMCheck.Problem) { return .success(try await ROMCheck.check(url, games: Game.allCases)) } catch { return .failure(error) }
         }.value
         switch result {
         case .success(let found):

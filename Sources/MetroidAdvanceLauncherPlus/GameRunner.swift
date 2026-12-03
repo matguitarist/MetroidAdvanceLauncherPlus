@@ -60,7 +60,7 @@ final class GameRunner {
 
         // The game keeps its settings and diagnostics beside itself, the save in saves/; its output and errors go to the log.
         let environment = GameLaunch.effectEnvironment(game: profile.gameFolder)
-            .merging(GameLaunch.soundEnvironment(game: profile.gameFolder)) { _, sound in sound }
+            .merging(GameLaunch.soundEnvironment(game: profile.gameFolder, switches: profile.game.soundSwitches)) { _, sound in sound }
             .merging(extra) { _, given in given }
         let options = Shell.Options(directory: profile.gameFolder, environment: environment, stdout: .file(log), stderr: .merged)
         let rom = rom

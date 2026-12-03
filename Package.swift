@@ -22,10 +22,13 @@ let package = Package(
         .package(url: "https://github.com/matguitarist/ShaderKit", from: "0.1.0"),
         // RetroAchievements sign-in and each game's achievements, shared with Attic.
         .package(url: "https://github.com/matguitarist/AchievementsKit", from: "0.1.0"),
+        // What my Game Boy Advance launchers share: ROM check, building with gbarecomp, profiles, game settings.
+        .package(path: "../GBALauncherKit"),
     ],
     targets: [
         // Rules and data logic with no SwiftUI, so tests run without the app.
-        .target(name: "MetroidAdvanceLauncherPlusKit", dependencies: [.product(name: "LogKit", package: "LogKit"),
+        .target(name: "MetroidAdvanceLauncherPlusKit", dependencies: [.product(name: "GBALauncherKit", package: "GBALauncherKit"),
+                                                         .product(name: "LogKit", package: "LogKit"),
                                                          .product(name: "ProcessKit", package: "ProcessKit"),
                                                          .product(name: "ArchiveKit", package: "ArchiveKit"),
                                                          .product(name: "DownloadKit", package: "DownloadKit"),

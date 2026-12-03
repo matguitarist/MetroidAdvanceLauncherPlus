@@ -67,10 +67,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 
     init(_ game: Game) {
-        switch game {
-        case .fusion: self = .fusion
-        case .zeroMission: self = .zeroMission
-        }
+        self = game == .zeroMission ? .zeroMission : .fusion
     }
 
     /// The game whose Play page this is.

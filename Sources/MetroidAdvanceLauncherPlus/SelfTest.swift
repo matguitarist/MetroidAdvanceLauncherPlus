@@ -85,10 +85,7 @@ extension SelfTest {
 
     /// The environment variable naming the owner's ROM of a game.
     static func romVariable(_ game: Game) -> String {
-        switch game {
-        case .fusion: "FUSION_ROM_PATH"
-        case .zeroMission: "ZERO_MISSION_ROM_PATH"
-        }
+        game == .zeroMission ? "ZERO_MISSION_ROM_PATH" : "FUSION_ROM_PATH"
     }
 
     /// One game's real ROM (S-001, S-040) and, with APP_SELFTEST_BUILD=1, its build (S-003, S-004, S-041) and play.
@@ -124,7 +121,7 @@ extension SelfTest {
         if let profile = profiles.first {
             let info = ProfileBuilder.Info.read(from: profile.folder)
             check("profile.json records the game, the recipe and the ROM",
-                  info?.game == game && info?.version == recipe.version && info?.romSHA1 == game.sha1)
+                  info?.game == game.rawValue && info?.version == recipe.version && info?.romSHA1 == game.sha1)
             check("the game is in the profile, with no quarantine flag",
                   FileManager.default.isExecutableFile(atPath: profile.executable.path) && !ProfileBuilder.isQuarantined(profile.executable))
             let links = (try? Shell.runSync("/usr/bin/otool", ["-L", profile.executable.path]).text) ?? ""

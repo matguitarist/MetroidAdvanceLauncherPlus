@@ -14,7 +14,11 @@ Shared rules for how every project is laid out and named:
 ## Layout
 
 - `Sources/MetroidAdvanceLauncherPlus/` the app. `App.swift` has the window, menus, and the database location.
-- `Sources/MetroidAdvanceLauncherPlusKit/` rules and data logic with no SwiftUI. Tests in `Tests/MetroidAdvanceLauncherPlusKitTests/`.
+- `Sources/MetroidAdvanceLauncherPlusKit/` what's Metroid's: the two games (`Model.swift`), their recipes, the Zero Mission
+  patches and the credits. Tests in `Tests/MetroidAdvanceLauncherPlusKitTests/`.
+- `../GBALauncherKit` (a local package for now) everything a GBA launcher shares: ROM check, building with
+  gbarecomp, profiles and saves, the game's settings files, the shared patches. `Game` is data there, so
+  a switch over games needs a default. Change shared code there and run its `swift test`, then this app's checks.
 - `Package.swift` a Swift package. There is no Xcode project.
 - `build.sh` builds, signs, and installs `~/Applications/MetroidAdvanceLauncherPlus.app`.
 - Release: `tools/release.sh <version>` (settings in `release.conf`, version in `Info.plist.in`). Use the mac-release skill.

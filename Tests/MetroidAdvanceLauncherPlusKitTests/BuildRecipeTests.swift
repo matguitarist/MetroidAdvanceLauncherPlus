@@ -93,12 +93,6 @@ import Testing
         await #expect(throws: GameBuilder.Failure.pathWithSpace(spaced.path)) { try await builder.build(rom: spaced) }
     }
 
-    @Test func ninjaProgressIsRead() {
-        #expect(GameBuilder.ninjaProgress("[12/138] Building CXX object x.o") ?? (0, 0) == (12, 138))
-        #expect(GameBuilder.ninjaProgress("[0/0] nothing") == nil)
-        #expect(GameBuilder.ninjaProgress("-- Configuring done") == nil)
-    }
-
     /// The title's CMakeLists.txt as it starts at the pinned commit.
     static let titleCMakeLists = """
     cmake_minimum_required(VERSION 3.20)

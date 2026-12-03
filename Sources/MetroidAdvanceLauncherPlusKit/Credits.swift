@@ -24,9 +24,6 @@ public enum Credits {
     public static func license(_ game: Game) -> URL { URL(string: "https://github.com/Zaxaerith/\(game.port)/blob/main/LICENSE")! }
     /// The decompilation each port credits for its symbols and memory layout.
     public static func decomp(_ game: Game) -> URL {
-        switch game {
-        case .fusion: decomp
-        case .zeroMission: URL(string: "https://github.com/metroidret/mzm")!
-        }
+        game == .zeroMission ? URL(string: "https://github.com/metroidret/mzm")! : decomp
     }
 }
