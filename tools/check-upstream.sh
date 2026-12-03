@@ -1,18 +1,19 @@
 #!/bin/zsh
-# Says when a source the recipes pin has moved upstream: the two game ports and gbarecomp (its
-# submodules follow its own pins). Silent when nothing moved, or when it already ran in the last
+# Says when a source the recipes pin has moved upstream: the game ports, and gbarecomp from
+# GBALauncherKit (~/Developer/GBALauncherKit; its submodules follow its own pins). Silent when nothing moved, or when it already ran in the last
 # 12 hours. Run by a Claude Code SessionStart hook; also fine by hand (--now skips the 12 hours).
 set -u
 repo=${0:A:h:h}
 recipe=$repo/Sources/MetroidAdvanceLauncherPlusKit/BuildRecipe.swift
 stamp=~/Library/Caches/MetroidAdvanceLauncherPlus/upstream-check
+kit=~/Developer/GBALauncherKit/Sources/GBALauncherKit/BuildRecipe.swift
 [[ -f $recipe ]] || exit 0
 if [[ ${1:-} != --now && -f $stamp && -n $(find $stamp -mmin -720 2>/dev/null) ]]; then exit 0; fi
 mkdir -p ${stamp:h}; touch $stamp
 
 typeset -a lines
 for name in MetroidFusionRecomp MetroidZeroMissionRecomp gbarecomp; do
-  line=$(grep -o "Source(name: \"$name\", repository: URL(string: \"[^\"]*\")!, commit: \"[0-9a-f]*\"" $recipe | head -1)
+  line=$(cat $recipe $kit 2>/dev/null | grep -o "Source(name: \"$name\", repository: URL(string: \"[^\"]*\")!, commit: \"[0-9a-f]*\"" | head -1)
   url=$(print -r -- $line | sed -E 's/.*string: "([^"]*)".*/\1/')
   pin=$(print -r -- $line | sed -E 's/.*commit: "([0-9a-f]*)".*/\1/')
   [[ -n $url && -n $pin ]] || continue
