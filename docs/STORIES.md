@@ -28,7 +28,7 @@ UX:
 - States: empty "Play Metroid Fusion natively on this Mac. Drop your ROM here, or choose it."; loading "Checking your ROM…"; error inline: "This ROM isn't the supported version. Metroid Advance Launcher Plus needs Metroid Fusion (USA)." / "This ROM has been patched. Use an unmodified copy."; done: checkmark + file name (middle-truncated, full path in tooltip).
 - Words: "Choose…", "Choose Another…", "Build Game"; note under the zone: "Your ROM stays where it is. Nothing is uploaded."
 - Access: the drop zone is a button ("Choose your ROM"); status changes are announced; the error has an icon and words, not only red.
-Status: todo
+Status: done (checked 2026-12-03; unit tests for size, SHA-1, header and archives; the self-test accepts both ROMs, keeps the bookmark across a restart and never copies them; welcome snapshots)
 
 ### S-002 Get the build tools
 As the player, before the first build Metroid Advance Launcher Plus checks for Apple's Command Line Tools and
@@ -73,7 +73,7 @@ UX:
 - States: determinate bar on Compiling ("Compiling — 96 of 138"); offline: "Unable to reach GitHub. Check your connection, then try again."; failed: step name + reason, Show Log, Try Again.
 - Words: "Cancel", "Try Again", "Show Log".
 - Access: the bar has a label and value; step changes announced; Escape = Cancel.
-Status: todo
+Status: done (checked 2026-12-03; the self-test builds both games from pinned commits with our patches and plays 300 frames; the generated code is removed after)
 
 ### S-004 Make a playable profile
 As the player, the built game goes into a profile with its own saves and settings.
@@ -83,14 +83,14 @@ Acceptance:
 - [unit] The executable and its `assets/` are copied to `Profiles/<id>/game/`; `profile.json` records the
   recipe version, built date and the ROM's SHA-1.
 - [self] The game runs from the profile with no quarantine flag and no Gatekeeper prompt.
-- [self] The build folder is removed after success, or kept with Keep Build Files in Settings › General.
+- [self] The build folder is removed after success. (Keep Build Files dropped 2026-12-03: code generated from the ROM never stays on disk.)
 UX:
 - Flow: last build step -> the window switches to the Play page with the new profile selected.
 - Surface: no extra screen; failure stays on the progress page.
 - States: error: "Metroid Advance Launcher Plus couldn't set up the game. <reason>" with Try Again and Show Log.
 - Words: profile default name "Metroid Fusion".
 - Access: focus moves to Play.
-Status: todo
+Status: done (checked 2026-12-03; the self-test checks profile.json, no quarantine flag, only macOS and SDL2 libraries, and the build folder removed)
 
 ### S-005 Play
 As the player, I press Play and the game starts with my ROM, straight into the game.
@@ -109,7 +109,7 @@ UX:
 - States: running; ROM missing: "Your ROM moved. Choose it again." with Choose….
 - Words: "Play", "Playing…", "Stop".
 - Access: Play is the default button; ⌘R also plays.
-Status: todo
+Status: done (checked 2026-12-03; the self-test plays 300 frames, unpacks a zipped ROM privately and deletes it, saves play time; play-running snapshot)
 
 ### S-006 Bring my save from RetroArch or another emulator
 As the player, I import a Metroid Fusion save (`.srm` or `.sav`, 32 KiB) into a profile.
@@ -123,7 +123,7 @@ UX:
 - Flow: Profiles or Play › Saves… -> Import Save… -> open panel (.srm, .sav) -> "Replace this profile's save? A backup is made first." (Replace / Cancel) -> done.
 - Surface: a confirmation alert (it replaces data); the rest inline in the saves sheet.
 - Words: "Import Save…", "Replace".
-Status: todo
+Status: done (checked 2026-12-03; unit tests for size and backup; the owner loaded a RetroArch save by hand on 2026-12-02)
 
 ### S-007 See why the game stopped
 As the player, when the game quits with an error Metroid Advance Launcher Plus tells me and shows the log.
@@ -140,7 +140,7 @@ UX:
 - States: no log: "The game left no log."
 - Words: "Show Log", "Report a Problem", "Close".
 - Access: banner announced; the log sheet is searchable with ⌘F.
-Status: todo
+Status: done (checked 2026-12-03; the self-test shows the failure banner, Show Log, and Report a Problem without the ROM; play-failed snapshot)
 
 ### S-008 Bundle nothing, credit everything
 As the player, About and the README credit MetroidFusionRecomp, gbarecomp, recomp-ui and the
@@ -269,7 +269,7 @@ As the player, I move Metroid Advance Launcher Plus's data folder to another dri
 Screens: settings-general
 Acceptance:
 - [unit] Profiles, sources, tools and downloads are moved; a failed move leaves the old folder intact (FileKit).
-Status: todo
+Status: done (checked 2026-12-03; the self-test moves the data folder and back, refuses a move into itself, and the database stays)
 
 ## M3 Stay current (0.2.0)
 
@@ -296,7 +296,7 @@ Status: done in part (2026-12-02; Rebuild from the Play page banner or the Profi
 ### S-032 Manage profiles
 As the player, I rename, duplicate, show in Finder and delete profiles (optionally keeping saves).
 Screens: profiles, profiles-delete
-Status: todo
+Status: done (checked 2026-12-03; the self-test renames, duplicates and deletes profiles, with or without their saves)
 
 ### S-033 Back up and restore saves
 As the player, I back up the save and restore it, and a backup is made before each rebuild.
@@ -307,7 +307,7 @@ Acceptance:
 - [self] Rebuild backs up the saves first; if that fails, nothing is rebuilt.
 - [self] The game writes its battery save while playing (gbarecomp flushes periodically), so a crash
   loses at most the last few seconds.
-Status: todo
+Status: done (checked 2026-12-03; the self-test backs up, restores and prunes; Rebuild backs up first)
 
 ### S-034 Publish a recipe (owner)
 As the owner, `tools/new-recipe.sh` pins the current upstream commits, builds and runs the headless
