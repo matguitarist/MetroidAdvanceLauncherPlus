@@ -126,6 +126,15 @@ enum Snapshot {
                 }
                 await run.shootSettings(tabs: SettingsTab.allCases.map(\.rawValue), open: { openSettings() },
                                         select: { model.settingsTab = SettingsTab(rawValue: $0)! })
+                // S-046: Zero Mission's Sound tab has its own switches.
+                let main = WindowShot.mainWindow()
+                model.activeGame = .zeroMission
+                model.settingsTab = .sound
+                await run.forEachAppearance { look in
+                    await run.pause(.seconds(1))
+                    await run.capture("settings-sound-zero-mission", look, window: WindowShot.otherWindow(excluding: [main]))
+                }
+                model.activeGame = .fusion
             }
             run.finish()
         }

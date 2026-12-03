@@ -118,8 +118,13 @@ public struct DisplaySettings: Equatable, Sendable {
 public struct SoundSettings: Equatable, Sendable {
     /// 0 to 100; 0 is silent.
     public var volume = 100
-    /// gbarecomp's enhanced mixer: cleaner, fuller music than the GBA's own.
+    /// gbarecomp's enhanced mixer: cleaner, fuller music than the GBA's own. Only for sound drivers
+    /// it recognises, which Zero Mission's isn't.
     public var enhanced = false
+    /// Zero Mission (S-046): no low-health beep. In [Launcher], passed as MZM_QUIET_LOW_HEALTH.
+    public var quietLowHealth = false
+    /// Zero Mission (S-046): music mixed at 21,024 Hz. In [Launcher], passed as MZM_MUSIC_21KHZ.
+    public var clearerMusic = false
 
     public static let volumeRange = 0...100
 
@@ -130,11 +135,23 @@ public struct SoundSettings: Equatable, Sendable {
     public init(config: IniFile) {
         volume = config.value("volume", in: GameSettingsFiles.launcher).flatMap { Int($0) }.map(Self.clamp) ?? 100
         enhanced = config.value("enhanced", in: "Audio").map { $0 != "0" } ?? false
+        quietLowHealth = config.value("quiet_low_health", in: GameSettingsFiles.launcher) == "1"
+        clearerMusic = config.value("music_21khz", in: GameSettingsFiles.launcher) == "1"
     }
 
     public func apply(config: inout IniFile) {
         config.set("volume", to: String(Self.clamp(volume)), in: GameSettingsFiles.launcher)
         config.set("enhanced", to: enhanced ? "1" : "0", in: "Audio")
+        config.set("quiet_low_health", to: quietLowHealth ? "1" : "0", in: GameSettingsFiles.launcher)
+        config.set("music_21khz", to: clearerMusic ? "1" : "0", in: GameSettingsFiles.launcher)
+    }
+
+    /// The switches the game reads from its environment; empty when both are off.
+    public var environment: [String: String] {
+        var variables: [String: String] = [:]
+        if quietLowHealth { variables["MZM_QUIET_LOW_HEALTH"] = "1" }
+        if clearerMusic { variables["MZM_MUSIC_21KHZ"] = "1" }
+        return variables
     }
 
     public var arguments: [String] { ["--volume", String(Self.clamp(volume))] }
@@ -156,5 +173,10 @@ extension GameLaunch {
     /// The profile's display and sound settings as command-line options.
     public static func settingsArguments(game: URL) -> [String] {
         DisplaySettings.read(game: game).arguments + SoundSettings.read(game: game).arguments
+    }
+
+    /// The profile's sound switches as the variables the game reads.
+    public static func soundEnvironment(game: URL) -> [String: String] {
+        SoundSettings.read(game: game).environment
     }
 }

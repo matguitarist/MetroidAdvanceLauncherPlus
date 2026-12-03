@@ -85,6 +85,19 @@ import Testing
         #expect(SoundSettings.read(game: folder).volume == 35)
         #expect(DisplaySettings.read(game: folder).screen == .backlit)
     }
+
+    @Test func zeroMissionSwitchesBecomeVariables() {
+        var sound = SoundSettings()
+        #expect(sound.environment.isEmpty)
+        sound.quietLowHealth = true
+        sound.clearerMusic = true
+        #expect(sound.environment == ["MZM_QUIET_LOW_HEALTH": "1", "MZM_MUSIC_21KHZ": "1"])
+        var config = IniFile(text: "")
+        sound.apply(config: &config)
+        let back = SoundSettings(config: config)
+        #expect(back.quietLowHealth && back.clearerMusic)
+        #expect(back.arguments == ["--volume", "100"])
+    }
 }
 
 @Suite struct ControlSettingsTests {

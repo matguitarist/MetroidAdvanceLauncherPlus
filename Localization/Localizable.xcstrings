@@ -5091,22 +5091,82 @@
         }
       }
     },
-    "Fixes the colours of sprites during fades and see-through effects. Saves and settings stay.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Corrige les couleurs des sprites pendant les fondus et les effets de transparence. Sauvegardes et réglages sont conservés."
-          }
-        }
-      }
-    },
     "Saves and settings stay.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Sauvegardes et réglages sont conservés."
+          }
+        }
+      }
+    },
+    "Clearer music": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Musique plus claire"
+          }
+        }
+      }
+    },
+    "Mixes the music at 21 kHz instead of 13 kHz, as Metroid Zero Mission Redux does.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mixe la musique à 21 kHz au lieu de 13 kHz, comme Metroid Zero Mission Redux."
+          }
+        }
+      }
+    },
+    "Low-energy beep": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bip d’énergie faible"
+          }
+        }
+      }
+    },
+    "Beeps while Samus's energy is low.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bipe tant que l’énergie de Samus est faible."
+          }
+        }
+      }
+    },
+    "Rebuild Zero Mission to use Clearer music and turn off the low-energy beep.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reconstruisez Zero Mission pour utiliser Musique plus claire et couper le bip d’énergie faible."
+          }
+        }
+      }
+    },
+    "Fixes the colours of sprites during fades, and adds Clearer music and a low-energy beep switch to Settings › Sound. Saves and settings stay.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corrige les couleurs des sprites pendant les fondus, et ajoute Musique plus claire et un réglage du bip d’énergie faible dans Réglages › Son. Sauvegardes et réglages sont conservés."
+          }
+        }
+      }
+    },
+    "Adds Clearer music and a low-energy beep switch to Settings › Sound. Saves and settings stay.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoute Musique plus claire et un réglage du bip d’énergie faible dans Réglages › Son. Sauvegardes et réglages sont conservés."
           }
         }
       }

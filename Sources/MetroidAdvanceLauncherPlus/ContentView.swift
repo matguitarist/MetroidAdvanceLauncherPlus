@@ -150,7 +150,9 @@ struct RebuildBanner: View {
         if !BuildRecipe.hasMetalEffects(version: profile.gameVersion) {
             String(localized: "Adds picture effects and controller buttons to Settings. Saves and settings stay.")
         } else if profile.game == .zeroMission && !BuildRecipe.hasSpriteColourFix(game: .zeroMission, version: profile.gameVersion) {
-            String(localized: "Fixes the colours of sprites during fades and see-through effects. Saves and settings stay.")
+            String(localized: "Fixes the colours of sprites during fades, and adds Clearer music and a low-energy beep switch to Settings › Sound. Saves and settings stay.")
+        } else if profile.game == .zeroMission && !BuildRecipe.hasZeroMissionOptions(game: .zeroMission, version: profile.gameVersion) {
+            String(localized: "Adds Clearer music and a low-energy beep switch to Settings › Sound. Saves and settings stay.")
         } else {
             String(localized: "Saves and settings stay.")
         }

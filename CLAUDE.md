@@ -40,7 +40,10 @@ story, read its version there, then port and rename rather than write new code. 
   input.ini (`Kit/GameSettings.swift`, `Kit/Controls.swift`). Effects are our own Metal effects from
   ShaderKit (matguitarist/ShaderKit), kept in effect.ini and passed to the game
   as GBARECOMP_METAL_EFFECT by our metal-effects patch (`Kit/MetalEffectsPatch.swift`). Controller buttons
-  and effects need a build from recipe 2026.12.02.3; older profiles show the Rebuild banner.
+  and effects need a build from recipe 2026.12.02.3; older profiles show the Rebuild banner. Zero Mission's
+  Clearer music and low-energy beep switches (S-046, `Kit/ZeroMissionOptionsPatch.swift`) are gbarecomp
+  function-entry hooks read from MZM_MUSIC_21KHZ and MZM_QUIET_LOW_HEALTH; its Enhanced sound never works
+  (the game's sound driver isn't MP2K), so its Sound tab shows them instead.
 - **No mods, game updates or roll back** yet (M3 in `docs/STORIES.md`). The game's own launcher UI is
   skipped with `--no-launcher`.
 - **The ROMs** are .gba files checked by size, GBA header (game code AMTE or BMXE) and SHA-1.

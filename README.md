@@ -43,4 +43,8 @@ Each build also uses [recomp-ui](https://github.com/mstan/recomp-ui) and gbareco
 effects are our own, from [ShaderKit](https://github.com/matguitarist/ShaderKit) (MIT). Every source is pinned
 to a commit; Settings › General › About lists them.
 
+Zero Mission's Clearer music and low-energy beep switches follow two optional patches from ShadowOne333's
+[Metroid Zero Mission Redux](https://github.com/ShadowOne333/Metroid-Zero-Mission-Redux), reimplemented as our
+own hooks; no Redux code is used.
+
 Unofficial and independent: not affiliated with Nintendo or the authors of these projects.

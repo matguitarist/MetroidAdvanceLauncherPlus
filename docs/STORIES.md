@@ -231,6 +231,18 @@ Acceptance:
 - [manual] Owner compares a scene with alpha-blended sprites to mGBA.
 Status: done in part (2026-12-03; hand-ported to gbarecomp 63af0ae as the obj-color-first-target patch, Zero Mission recipe 2026.12.03; gbarecomp's ppu_smoke tests pass with the port's new test, which fails without the fix; no other gbarecomp test changes; the self-test builds and plays Zero Mission. Waits for the owner's comparison with mGBA)
 
+### S-046 Zero Mission's sound switches
+As the player, I turn off Zero Mission's low-energy beep and mix its music at 21 kHz in Settings › Sound.
+Screens: settings-sound
+Depends: S-011
+Acceptance:
+- [unit] The switches are kept in config.ini's [Launcher] and reach the game as MZM_QUIET_LOW_HEALTH and MZM_MUSIC_21KHZ; both start off.
+- [unit] Only Zero Mission's recipe carries the zero-mission-options patch; it changes data only (33 instrument bytes, in memory), never the cartridge file.
+- [self] A Zero Mission build with the patch plays with both switches on.
+- [live] With Clearer music on, the intro keeps its pitch and loses about half its stair-step noise above 6.7 kHz (measured 2026-12-03).
+- [manual] The owner hears no beep at low energy, and the music sounds right across a few areas.
+Status: done in part (2026-12-03; Zero Mission recipe 2026.12.03.1. Waits for the owner's listen)
+
 ### S-046 Play Zero Mission to a save station (owner)
 Acceptance:
 - [manual] New game, play to the first save station, save, quit, start again: the save loads.

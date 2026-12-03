@@ -29,7 +29,7 @@ import Testing
         #expect(zero.romInSource && !fusion.romInSource)
         #expect(zero.generatorArguments == ["--config", "game.toml"] && fusion.generatorArguments.contains("symbols/AMTE_symbols.toml"))
         #expect(zero.folderName != fusion.folderName && zero.librariesKey == fusion.librariesKey)
-        #expect(zero.patches.map(\.name) == ["gbarecomp-scoped-frame-yield", "no-bios", "controller-mapping", "metal-effects", "obj-color-first-target"])
+        #expect(zero.patches.map(\.name) == ["gbarecomp-scoped-frame-yield", "no-bios", "controller-mapping", "metal-effects", "obj-color-first-target", "zero-mission-options"])
         let framework = zero.patches[0].diff, title = zero.patches[1].diff
         #expect(framework.hasPrefix("diff --git a/gbarecomp/") && framework.contains("DeferHeadlessFrameYield") && framework.hasSuffix("\n"))
         #expect(title.contains("hle = true") && title.contains("skip_intro = true") && title.contains("--bios-hle") && title.hasSuffix("\n"))
@@ -192,5 +192,19 @@ import Testing
         #expect(BuildRecipe.hasSpriteColourFix(game: .zeroMission, version: BuildRecipe.zeroMission.version))
         #expect(!BuildRecipe.hasSpriteColourFix(game: .zeroMission, version: "2026.12.02.3"))
         #expect(!BuildRecipe.hasSpriteColourFix(game: .fusion, version: BuildRecipe.fusion.version))
+    }
+
+    @Test func zeroMissionOptionsHookOnlyWhatTheyName() throws {
+        let patch = try #require(BuildRecipe.zeroMission.patches.first { $0.name == "zero-mission-options" })
+        // Each hook is declared to the recompiler and read from its own variable.
+        for hook in ["addr = 0x0800B868", "addr = 0x080028F4", "MZM_QUIET_LOW_HEALTH", "MZM_MUSIC_21KHZ"] {
+            #expect(patch.diff.contains(hook))
+        }
+        // Data only: the 33 instrument bytes, never the folded sound-mode literal at 0x080027C8.
+        #expect(!patch.diff.contains("0x27C8"))
+        #expect(!BuildRecipe.fusion.patches.contains { $0.name == "zero-mission-options" })
+        #expect(BuildRecipe.hasZeroMissionOptions(game: .zeroMission, version: BuildRecipe.zeroMission.version))
+        #expect(!BuildRecipe.hasZeroMissionOptions(game: .zeroMission, version: "2026.12.03"))
+        #expect(!BuildRecipe.hasZeroMissionOptions(game: .fusion, version: BuildRecipe.fusion.version))
     }
 }

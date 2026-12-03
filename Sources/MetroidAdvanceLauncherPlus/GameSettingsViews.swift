@@ -213,13 +213,39 @@ struct SoundSettingsView: View {
                     .accessibilityHidden(true)
                 }
             }
-            Toggle(isOn: $settings.enhanced) {
-                Text("Enhanced sound")
-                Text("Mixes the music at a higher quality than the Game Boy Advance could.")
+            if model.currentProfile?.game == .zeroMission {
+                Toggle(isOn: $settings.clearerMusic) {
+                    Text("Clearer music")
+                    Text("Mixes the music at 21 kHz instead of 13 kHz, as Metroid Zero Mission Redux does.")
+                }
+                .disabled(!hasOptions)
+                Toggle(isOn: lowHealthBeep) {
+                    Text("Low-energy beep")
+                    Text("Beeps while Samus's energy is low.")
+                }
+                .disabled(!hasOptions)
+            } else {
+                Toggle(isOn: $settings.enhanced) {
+                    Text("Enhanced sound")
+                    Text("Mixes the music at a higher quality than the Game Boy Advance could.")
+                }
+            }
+        } footer: {
+            if model.currentProfile?.game == .zeroMission, !hasOptions {
+                Text("Rebuild Zero Mission to use Clearer music and turn off the low-energy beep.")
             }
         }
         .disabled(model.isPlaying)
         SaveErrorSection(message: saveError)
+    }
+
+    /// Whether this Zero Mission build has the music and beep switches (S-046).
+    private var hasOptions: Bool {
+        model.currentProfile.map { BuildRecipe.hasZeroMissionOptions(game: $0.game, version: $0.gameVersion) } ?? false
+    }
+
+    private var lowHealthBeep: Binding<Bool> {
+        Binding { !settings.quietLowHealth } set: { settings.quietLowHealth = !$0 }
     }
 
     private var volume: Binding<Double> {

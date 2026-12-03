@@ -42,4 +42,8 @@ gbarecomp de mstan, [rbengine](https://github.com/RetroPortingToolKit/rbengine) 
 Les effets d’image sont les nôtres, issus de [ShaderKit](https://github.com/matguitarist/ShaderKit) (MIT). Chaque
 source est épinglée à un commit ; Réglages › Général › À propos les liste.
 
+Les réglages Musique plus claire et bip d’énergie faible de Zero Mission reprennent deux correctifs optionnels de
+[Metroid Zero Mission Redux](https://github.com/ShadowOne333/Metroid-Zero-Mission-Redux) de ShadowOne333,
+réécrits comme nos propres hooks ; aucun code de Redux n’est repris.
+
 Non officiel et indépendant : sans lien avec Nintendo ni avec les auteurs de ces projets.
