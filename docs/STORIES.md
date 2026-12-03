@@ -229,7 +229,7 @@ Depends: S-041
 Acceptance:
 - [unit] The patch applies to the pinned gbarecomp.
 - [manual] Owner compares a scene with alpha-blended sprites to mGBA.
-Status: todo
+Status: done in part (2026-12-03; hand-ported to gbarecomp 63af0ae as the obj-color-first-target patch, Zero Mission recipe 2026.12.03; gbarecomp's ppu_smoke tests pass with the port's new test, which fails without the fix; no other gbarecomp test changes; the self-test builds and plays Zero Mission. Waits for the owner's comparison with mGBA)
 
 ### S-046 Play Zero Mission to a save station (owner)
 Acceptance:

@@ -29,7 +29,7 @@ import Testing
         #expect(zero.romInSource && !fusion.romInSource)
         #expect(zero.generatorArguments == ["--config", "game.toml"] && fusion.generatorArguments.contains("symbols/AMTE_symbols.toml"))
         #expect(zero.folderName != fusion.folderName && zero.librariesKey == fusion.librariesKey)
-        #expect(zero.patches.map(\.name) == ["gbarecomp-scoped-frame-yield", "no-bios", "controller-mapping", "metal-effects"])
+        #expect(zero.patches.map(\.name) == ["gbarecomp-scoped-frame-yield", "no-bios", "controller-mapping", "metal-effects", "obj-color-first-target"])
         let framework = zero.patches[0].diff, title = zero.patches[1].diff
         #expect(framework.hasPrefix("diff --git a/gbarecomp/") && framework.contains("DeferHeadlessFrameYield") && framework.hasSuffix("\n"))
         #expect(title.contains("hle = true") && title.contains("skip_intro = true") && title.contains("--bios-hle") && title.hasSuffix("\n"))
@@ -182,5 +182,15 @@ import Testing
             #expect(recipe.patches.allSatisfy { $0.diff.hasSuffix("\n") })
         }
         #expect(!BuildRecipe.hasMetalEffects(version: "2026.12.02.2"))
+    }
+
+    @Test func spriteColourFixIsZeroMissionsOnly() throws {
+        let patch = try #require(BuildRecipe.zeroMission.patches.first { $0.name == "obj-color-first-target" })
+        #expect(patch.diff.contains("b/gbarecomp/src/gba/gba_ppu.cpp"))
+        #expect(patch.diff.contains("semitransparent_obj"))
+        #expect(!BuildRecipe.fusion.patches.contains { $0.name == "obj-color-first-target" })
+        #expect(BuildRecipe.hasSpriteColourFix(game: .zeroMission, version: BuildRecipe.zeroMission.version))
+        #expect(!BuildRecipe.hasSpriteColourFix(game: .zeroMission, version: "2026.12.02.3"))
+        #expect(!BuildRecipe.hasSpriteColourFix(game: .fusion, version: BuildRecipe.fusion.version))
     }
 }

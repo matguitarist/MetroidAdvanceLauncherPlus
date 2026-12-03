@@ -89,11 +89,11 @@ extension BuildRecipe {
                              "--symbols", "symbols/imported_symbols.tsv", "--data-symbols", "symbols/imported_data_symbols.tsv"]
     )
 
-    /// Zero Mission's recipe. Tested 2026-12-02 on Apple silicon: 36,000 frames headless and the intro in a
+    /// Zero Mission's recipe. 2026.12.03 adds the sprite colour fix (S-045). Tested 2026-12-02 on Apple silicon: 36,000 frames headless and the intro in a
     /// window, on the same gbarecomp as Fusion (docs/research/zero-mission.md).
     public static let zeroMission = BuildRecipe(
         game: .zeroMission,
-        version: "2026.12.02.3",
+        version: "2026.12.03",
         sources: [
             Source(name: "MetroidZeroMissionRecomp", repository: URL(string: "https://github.com/Zaxaerith/MetroidZeroMissionRecomp")!, commit: "3bf47cd6c9bc1e4b52409a4608d3da2310255e7d", path: ""),
         ] + sharedSources,
@@ -102,6 +102,7 @@ extension BuildRecipe {
             Patch(name: "no-bios", diff: zeroMissionNoBIOS),
             Patch(name: "controller-mapping", diff: controllerMapping),
             Patch(name: "metal-effects", diff: metalEffects),
+            Patch(name: "obj-color-first-target", diff: objColorFirstTarget),
         ],
         romInSource: true
     )

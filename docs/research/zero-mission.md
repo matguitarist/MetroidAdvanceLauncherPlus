@@ -10,7 +10,7 @@ Feasibility test for adding Zero Mission next to Fusion in this launcher.
   file there. Only upstream gbarecomp can, so Zero Mission uses the same 63af0ae as Fusion.
 - **On 63af0ae** (with our CMake 4.5.1, Ninja, SDL2 and FreeType from BuildTools):
   - Patches 0002 (headless frame yield) and 0003 (scoped callback codegen) ported by hand:
-    `zero-mission/gbarecomp-63af0ae.patch`. 0001 (OBJ colour first target, a PPU accuracy fix) is **not ported**:
+    `zero-mission/gbarecomp-63af0ae.patch`. 0001 (OBJ colour first target, a PPU accuracy fix) was **ported by hand on 2026-12-03** (`Kit/SpriteColourPatch.swift`, S-045): upstream restructured gba_ppu.cpp, so the port's diff no longer applies; the semi-transparent flag and the BLDCNT first-target rule went into every OBJ submit site, including widescreen margin sprites. Before that, it was **not ported**:
     6 of 8 hunks no longer apply. To do before release; check upstream first.
   - Title changes, `zero-mission/title-no-bios.patch`: `game_launcher_boot.cpp` accepts `--bios-hle` instead of
     requiring a BIOS file; `game.toml` sets `[bios] hle = true, skip_intro = true`; CMakeLists drops the

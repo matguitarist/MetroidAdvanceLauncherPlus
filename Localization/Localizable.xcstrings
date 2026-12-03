@@ -5090,6 +5090,26 @@
           }
         }
       }
+    },
+    "Fixes the colours of sprites during fades and see-through effects. Saves and settings stay.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corrige les couleurs des sprites pendant les fondus et les effets de transparence. Sauvegardes et réglages sont conservés."
+          }
+        }
+      }
+    },
+    "Saves and settings stay.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sauvegardes et réglages sont conservés."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

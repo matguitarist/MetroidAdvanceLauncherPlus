@@ -145,6 +145,17 @@ struct RebuildBanner: View {
     @Environment(AppModel.self) private var model
     let profile: Profile
 
+    /// What the newer recipe brings to this profile.
+    private var reason: String {
+        if !BuildRecipe.hasMetalEffects(version: profile.gameVersion) {
+            String(localized: "Adds picture effects and controller buttons to Settings. Saves and settings stay.")
+        } else if profile.game == .zeroMission && !BuildRecipe.hasSpriteColourFix(game: .zeroMission, version: profile.gameVersion) {
+            String(localized: "Fixes the colours of sprites during fades and see-through effects. Saves and settings stay.")
+        } else {
+            String(localized: "Saves and settings stay.")
+        }
+    }
+
     var body: some View {
         HStack(spacing: Space.md) {
             Image(systemName: "arrow.triangle.2.circlepath")
@@ -154,7 +165,7 @@ struct RebuildBanner: View {
             VStack(alignment: .leading, spacing: Space.xs) {
                 Text("A newer build is ready: \(profile.game.recipe.version)")
                     .font(.headline)
-                Text("Adds picture effects and controller buttons to Settings. Saves and settings stay.")
+                Text(reason)
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
