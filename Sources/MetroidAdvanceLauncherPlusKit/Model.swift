@@ -42,6 +42,15 @@ public enum Game: String, CaseIterable, Codable, Sendable, Identifiable {
         }
     }
 
+    /// How retroachievements.org knows the ROM: the MD5 of the whole file. Only this exact ROM is accepted,
+    /// so it's fixed (Fusion is game 785 there, Zero Mission 534).
+    public var retroAchievementsHash: String {
+        switch self {
+        case .fusion: "af5040fc0f579800151ee2a683e2e5b5"
+        case .zeroMission: "ebbce58109988b6da61ebb06c7a432d5"
+        }
+    }
+
     /// The file name the game and the build expect for a ROM unpacked from an archive.
     public var fileName: String {
         switch self {

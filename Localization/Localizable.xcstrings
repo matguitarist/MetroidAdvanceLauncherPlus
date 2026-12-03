@@ -5170,6 +5170,116 @@
           }
         }
       }
+    },
+    "%lld of %lld achievements · %lld of %lld points": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld succès sur %2$lld · %3$lld points sur %4$lld"
+          }
+        }
+      }
+    },
+    "Show %@'s achievements on RetroAchievements": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher les succès RetroAchievements de %@"
+          }
+        }
+      }
+    },
+    "Loading achievements…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chargement des succès…"
+          }
+        }
+      }
+    },
+    "Achievements unavailable": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Succès indisponibles"
+          }
+        }
+      }
+    },
+    "%@ Achievements": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Succès de %@"
+          }
+        }
+      }
+    },
+    "%lld of %lld unlocked · %lld of %lld points": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld débloqués sur %2$lld · %3$lld points sur %4$lld"
+          }
+        }
+      }
+    },
+    "Unlocks in softcore, from any emulator. Earning them in this game comes in a later version.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déblocages en mode softcore, depuis n’importe quel émulateur. Les gagner dans ce jeu viendra dans une version ultérieure."
+          }
+        }
+      }
+    },
+    "%lld pts": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld pts"
+          }
+        }
+      }
+    },
+    "Unlocked": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Débloqué"
+          }
+        }
+      }
+    },
+    "Locked": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verrouillé"
+          }
+        }
+      }
+    },
+    "Shows each game's achievements and what you've unlocked on its page. Your password is only sent to retroachievements.org to sign in; the token it gives back is kept in the Keychain.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Affiche les succès de chaque jeu et ceux que vous avez débloqués sur sa page. Votre mot de passe n’est envoyé qu’à retroachievements.org pour la connexion ; le jeton qu’il renvoie est gardé dans le trousseau."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

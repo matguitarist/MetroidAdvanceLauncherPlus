@@ -349,6 +349,18 @@ extension SelfTest {
         check("Show my game art off hides it", model.gameArt.isEmpty)
         model.showsArt = true
 
+        // S-048: signed out by default; a test run never reaches retroachievements.org.
+        let achievements = model.achievements
+        check("RetroAchievements starts signed out, with no achievements shown",
+              achievements.store.account == nil && achievements.progress.isEmpty)
+        await achievements.refresh(.fusion, force: true)
+        check("signed out, nothing is asked of retroachievements.org", achievements.progress.isEmpty && achievements.failure.isEmpty)
+        achievements.showSample()
+        check("signed in, each game shows its achievements", achievements.store.username == "Player"
+              && Game.allCases.allSatisfy { achievements.progress[$0]?.unlockedCount == 2 })
+        achievements.forgetSample()
+        check("Sign Out forgets the account and the achievements", achievements.store.account == nil && achievements.progress.isEmpty)
+
         let profile = Profile(name: "Imported", gameVersion: "2026.12.02", game: .zeroMission)
         model.context.insert(profile)
         try? model.context.save()

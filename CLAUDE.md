@@ -44,6 +44,9 @@ story, read its version there, then port and rename rather than write new code. 
   Clearer music and low-energy beep switches (S-046, `Kit/ZeroMissionOptionsPatch.swift`) are gbarecomp
   function-entry hooks read from MZM_MUSIC_21KHZ and MZM_QUIET_LOW_HEALTH; its Enhanced sound never works
   (the game's sound driver isn't MP2K), so its Sound tab shows them instead.
+- **RetroAchievements** (S-048) come from AchievementsKit (matguitarist/AchievementsKit, shared with Attic): sign-in in
+  Settings › General, each game's unlocks under Play. Softcore only (the owner's decision); test runs keep the
+  account in memory and never reach the site. Earning achievements in game needs rcheevos in gbarecomp (later).
 - **No mods, game updates or roll back** yet (M3 in `docs/STORIES.md`). The game's own launcher UI is
   skipped with `--no-launcher`.
 - **The ROMs** are .gba files checked by size, GBA header (game code AMTE or BMXE) and SHA-1.

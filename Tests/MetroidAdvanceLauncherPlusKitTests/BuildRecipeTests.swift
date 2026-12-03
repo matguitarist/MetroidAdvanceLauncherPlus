@@ -194,6 +194,13 @@ import Testing
         #expect(!BuildRecipe.hasSpriteColourFix(game: .fusion, version: BuildRecipe.fusion.version))
     }
 
+    @Test func retroAchievementsHashesAreMD5s() {
+        for game in Game.allCases {
+            #expect(game.retroAchievementsHash.count == 32 && game.retroAchievementsHash.allSatisfy(\.isHexDigit))
+        }
+        #expect(Game.fusion.retroAchievementsHash != Game.zeroMission.retroAchievementsHash)
+    }
+
     @Test func zeroMissionOptionsHookOnlyWhatTheyName() throws {
         let patch = try #require(BuildRecipe.zeroMission.patches.first { $0.name == "zero-mission-options" })
         // Each hook is declared to the recompiler and read from its own variable.

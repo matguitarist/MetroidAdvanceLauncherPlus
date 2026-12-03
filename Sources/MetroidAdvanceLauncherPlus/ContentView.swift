@@ -218,6 +218,7 @@ struct ProfileSummary: View {
                 Text(PlayStats.summary(lastPlayed: profile.lastPlayedAt, playTime: profile.playTime))
                     .font(.callout)
                     .foregroundStyle(.secondary)
+                AchievementsRow(game: profile.game)
                 if let failure = model.lastGameFailure, failure.profile == profile.uuid, !model.isPlaying {
                     FailureBanner(failure: failure)
                 }
@@ -249,6 +250,9 @@ struct ProfileSummary: View {
         }
         .sheet(item: $model.logSheet) { item in
             LogSheet(item: item)
+        }
+        .sheet(item: Bindable(model.achievements).shown) { game in
+            AchievementsSheet(game: game)
         }
         .onChange(of: model.lastGameFailure) { _, failure in
             if failure != nil { AccessibilityNotification.Announcement(String(localized: "The game stopped unexpectedly")).post() }

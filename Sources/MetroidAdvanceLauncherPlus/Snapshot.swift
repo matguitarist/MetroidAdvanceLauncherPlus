@@ -115,6 +115,21 @@ enum Snapshot {
                 model.sidebar = .fusion
                 model.playFailure = .rom(.missing)
             }, hide: { model.playFailure = nil })
+            // S-048: signed in to RetroAchievements, with made-up achievements and placeholder badges.
+            if run.wantsAny(["play-achievements", "achievements-sheet", "settings"]) {
+                model.achievements.showSample()
+                await run.shoot("play-achievements", settle: .seconds(0.8), show: { model.sidebar = .fusion })
+                if run.wants("achievements-sheet") {
+                    model.sidebar = .fusion
+                    model.achievements.shown = .fusion
+                    await run.forEachAppearance { look in
+                        await run.pause(.seconds(1.2))
+                        await run.capture("achievements-sheet", look, window: sheet())
+                    }
+                    model.achievements.shown = nil
+                    await run.pause(.seconds(0.5))
+                }
+            }
             // The app's own What's New.
             await run.shoot("app-whats-new", window: { WindowShot.mainWindow()?.attachedSheet },
                            show: { WhatsNewState.shared.shown = .sample }, hide: { WhatsNewState.shared.shown = nil })

@@ -94,6 +94,7 @@ struct GeneralSettings: View {
             }
         }
         GameArtSection()
+        AchievementsSettingsSection()
         DataFolderSection()
         AboutSection()
     }

@@ -243,6 +243,18 @@ Acceptance:
 - [manual] The owner hears no beep at low energy, and the music sounds right across a few areas.
 Status: done in part (2026-12-03; Zero Mission recipe 2026.12.03.1. Waits for the owner's listen)
 
+### S-048 See my RetroAchievements
+As the player, I sign in to RetroAchievements once and each game's page shows my unlocks, with the list a click away.
+Screens: settings-general, play-achievements, achievements-sheet
+Depends: S-005
+Acceptance:
+- [unit] Sign-in, the requests and the ROM hash come from AchievementsKit (matguitarist/AchievementsKit), shared with Attic; each game's hash is the MD5 of its one accepted ROM.
+- [self] A test run starts signed out, keeps any account in memory only and never reaches retroachievements.org; Sign Out forgets the account and the achievements.
+- [snap] Under Play: "2 of 5 achievements · 15 of 100 points"; the list shows unlocked ones first, with their badges.
+- [live] Fusion's and Zero Mission's hashes resolve to games 785 and 534 (checked 2026-12-03).
+- [manual] The owner signs in with their account and sees their real unlocks.
+Status: done in part (2026-12-03; softcore only. Earning achievements while playing needs rcheevos inside the game, a later story)
+
 ### S-046 Play Zero Mission to a save station (owner)
 Acceptance:
 - [manual] New game, play to the first save station, save, quit, start again: the save loads.
