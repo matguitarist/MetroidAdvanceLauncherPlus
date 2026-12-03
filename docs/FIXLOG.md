@@ -2,6 +2,15 @@
 
 Bugs fixed here, newest first, each with the rule it teaches.
 
+## 2026-12-03 About hid its "Built", "Made by" and "License" rows
+
+- **Seen:** Settings › General › About went from the launcher's version straight to the project links.
+- **Cause:** two `ForEach(Game.allCases)` in one Form section gave their rows the same ids, and the Form
+  kept only one row per id.
+- **Fix:** the link rows use their own ids (`links-<game>`).
+- **Rule:** two ForEach over the same values in one container need distinct `id:` key paths.
+- **Other apps:** check SM and AM2R Launcher Plus's About for two ForEach over one collection; they have one game each.
+
 ## 2026-12-02 The metal-effects patch was "corrupt"
 
 - **Seen:** the self-test's builds stopped at "couldn't apply metal-effects"; the same diff applied by hand.

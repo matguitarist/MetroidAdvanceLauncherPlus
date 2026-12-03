@@ -66,8 +66,11 @@ extension SelfTest {
             check("About shows each game's recipe or that it isn't built",
                   about.string.contains(String(localized: "\(Game.fusion.port) built from recipe \("2026.12.02")"))
                   && about.string.contains(String(localized: "\(Game.zeroMission.port) not built yet")), about.string)
-            check("About links to both games, gbarecomp and their licenses",
-                  links == Set(Game.allCases.flatMap { [Credits.project($0), Credits.license($0)] } + [Credits.framework, Credits.frameworkLicense]), "\(links)")
+            check("About links to both games, gbarecomp, ShaderKit and their licenses",
+                  links == Set(Game.allCases.flatMap { [Credits.project($0), Credits.license($0)] } + [Credits.framework, Credits.frameworkLicense, Credits.shaderKit]), "\(links)")
+            check("About lists every pinned source with its commit",
+                  !BuildRecipe.allSources.isEmpty && BuildRecipe.allSources.allSatisfy { $0.commitURL.absoluteString.hasSuffix("/commit/" + $0.commit) && $0.commit.count == 40 },
+                  "\(BuildRecipe.allSources.count) sources")
             let issue = RepositoryLinks(repository: "matguitarist/MetroidAdvanceLauncherPlus").newIssue(app: "Metroid Advance Launcher Plus").absoluteString
             check("Help › Report a Problem opens a new GitHub issue with the version and macOS filled in",
                   issue.hasPrefix("https://github.com/matguitarist/MetroidAdvanceLauncherPlus/issues/new?body=") && issue.contains("macOS"), issue)

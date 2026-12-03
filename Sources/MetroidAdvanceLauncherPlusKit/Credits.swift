@@ -16,6 +16,9 @@ public enum Credits {
     /// The Metroid Fusion decompilation the symbol names come from.
     public static let decomp = URL(string: "https://github.com/metroidret/mf")!
 
+    /// Our own picture effects (S-047), MIT.
+    public static let shaderKit = URL(string: "https://github.com/matguitarist/ShaderKit")!
+
     /// A game's port, by Zaxaerith, MIT (S-008, S-041).
     public static func project(_ game: Game) -> URL { URL(string: "https://github.com/Zaxaerith/\(game.port)")! }
     public static func license(_ game: Game) -> URL { URL(string: "https://github.com/Zaxaerith/\(game.port)/blob/main/LICENSE")! }

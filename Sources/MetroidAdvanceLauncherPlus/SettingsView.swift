@@ -167,6 +167,10 @@ struct DataFolderSection: View {
     }
 }
 
+private extension Game {
+    var linksRowID: String { "links-\(rawValue)" }
+}
+
 /// Settings > General's About (S-008): the launcher, the recipe, and credit for the game and its framework with their licenses.
 struct AboutSection: View {
     @Environment(AppModel.self) private var model
@@ -185,7 +189,8 @@ struct AboutSection: View {
             LabeledContent("License") {
                 Link(Credits.frameworkLicenseName, destination: Credits.frameworkLicense)
             }
-            ForEach(Game.allCases) { game in
+            // Its own ids: rows sharing the first ForEach's Game ids would replace those rows in the Form.
+            ForEach(Game.allCases, id: \.linksRowID) { game in
                 HStack {
                     Link(game.port, destination: Credits.project(game))
                     Spacer()
@@ -193,6 +198,18 @@ struct AboutSection: View {
                 }
             }
             Link("gbarecomp Framework", destination: Credits.framework)
+            Link("Picture effects: ShaderKit (MIT)", destination: Credits.shaderKit)
+            DisclosureGroup("Build sources") {
+                ForEach(BuildRecipe.allSources, id: \.name) { source in
+                    LabeledContent {
+                        Link(source.shortCommit, destination: source.commitURL)
+                            .monospaced()
+                            .help(source.commit)
+                    } label: {
+                        Text(verbatim: source.name)
+                    }
+                }
+            }
         } header: {
             Text("About")
         } footer: {
@@ -210,7 +227,8 @@ enum AboutCredits {
         return [
             .text(built + "\n" + String(localized: "The games are by \(Credits.gameAuthor), built on ") + "gbarecomp by \(Credits.frameworkAuthor)."),
             .links(Game.allCases.flatMap { [($0.port, Credits.project($0)), ("MIT", Credits.license($0))] }
-                   + [("gbarecomp", Credits.framework), (Credits.frameworkLicenseName, Credits.frameworkLicense)]),
+                   + [("gbarecomp", Credits.framework), (Credits.frameworkLicenseName, Credits.frameworkLicense),
+                      ("ShaderKit", Credits.shaderKit)]),
             .text(String(localized: "Metroid Advance Launcher Plus ships no game files. Your ROMs stay where they are.")),
         ]
     }

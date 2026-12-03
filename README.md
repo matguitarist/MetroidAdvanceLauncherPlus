@@ -35,4 +35,12 @@ They draw on the [Metroid Fusion](https://github.com/metroidret/mf) and
 [Metroid Zero Mission](https://github.com/metroidret/mzm) decompilations. Metroid Advance Launcher Plus
 stays free.
 
+Each build also uses [recomp-ui](https://github.com/mstan/recomp-ui) and gbarecomp's shared cores by mstan,
+[rbengine](https://github.com/RetroPortingToolKit/rbengine) and
+[recomp-net](https://github.com/RetroPortingToolKit/recomp-net), and [toml++](https://github.com/marzer/tomlplusplus)
+(MIT). The game is linked with [SDL2](https://github.com/libsdl-org/SDL) (zlib license) and
+[FreeType](https://github.com/freetype/freetype) (FreeType License), built from source on your Mac. The picture
+effects are our own, from [ShaderKit](https://github.com/matguitarist/ShaderKit) (MIT). Every source is pinned
+to a commit; Settings › General › About lists them.
+
 Unofficial and independent: not affiliated with Nintendo or the authors of these projects.

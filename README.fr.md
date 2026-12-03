@@ -34,4 +34,12 @@ sous [licence PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses
 Ils s’appuient sur les décompilations de [Metroid Fusion](https://github.com/metroidret/mf) et de
 [Metroid Zero Mission](https://github.com/metroidret/mzm). Metroid Advance Launcher Plus reste gratuit.
 
+Chaque compilation utilise aussi [recomp-ui](https://github.com/mstan/recomp-ui) et les modules partagés de
+gbarecomp de mstan, [rbengine](https://github.com/RetroPortingToolKit/rbengine) et
+[recomp-net](https://github.com/RetroPortingToolKit/recomp-net), ainsi que [toml++](https://github.com/marzer/tomlplusplus)
+(MIT). Le jeu est lié à [SDL2](https://github.com/libsdl-org/SDL) (licence zlib) et à
+[FreeType](https://github.com/freetype/freetype) (licence FreeType), compilés depuis leurs sources sur votre Mac.
+Les effets d’image sont les nôtres, issus de [ShaderKit](https://github.com/matguitarist/ShaderKit) (MIT). Chaque
+source est épinglée à un commit ; Réglages › Général › À propos les liste.
+
 Non officiel et indépendant : sans lien avec Nintendo ni avec les auteurs de ces projets.

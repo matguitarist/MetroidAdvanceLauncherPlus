@@ -5070,6 +5070,26 @@
           }
         }
       }
+    },
+    "Build sources": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sources de la compilation"
+          }
+        }
+      }
+    },
+    "Picture effects: ShaderKit (MIT)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effets d’image : ShaderKit (MIT)"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

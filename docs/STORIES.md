@@ -150,7 +150,7 @@ Acceptance:
 - [self] About shows the recipe version and its commits, linking to each project and license.
 - [manual] README and README.fr.md say the ROM, a BIOS, Nintendo art and code generated from the ROM
   are never included or uploaded.
-Status: todo
+Status: done (2026-12-03; About lists each pinned source with its commit link, credits SDL2, FreeType, recomp-ui, toml++ and ShaderKit; README and README.fr.md say no ROM, BIOS, Nintendo art or generated code is included; unit test for the sources)
 
 ## M1b Two games (0.1.0)
 
