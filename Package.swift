@@ -18,8 +18,8 @@ let package = Package(
         .package(url: "https://github.com/matguitarist/FileKit", from: "0.2.0"),
         // The self-test's lines and exit code, the snapshots and the /tmp guard, shared by my Mac apps.
         .package(url: "https://github.com/matguitarist/AppTestKit", from: "0.2.0"),
-        // Our own Metal picture effects (LCD, CRTs, Scale2x), their contract and previews; local until it has a repo.
-        .package(path: "../ShaderKit"),
+        // Our own Metal picture effects (LCD, CRTs, Scale2x), their contract and previews, shared by my apps.
+        .package(url: "https://github.com/matguitarist/ShaderKit", from: "0.1.0"),
     ],
     targets: [
         // Rules and data logic with no SwiftUI, so tests run without the app.

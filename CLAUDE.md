@@ -38,7 +38,7 @@ story, read its version there, then port and rename rather than write new code. 
   run with `--bios-hle`; the recipe's `no-bios-check` patch drops the title's bios_recompiled.cpp check.
 - **Settings per profile.** Display, Sound and Controls write the game's own config.ini, keybinds.ini and
   input.ini (`Kit/GameSettings.swift`, `Kit/Controls.swift`). Effects are our own Metal effects from
-  ShaderKit (`../ShaderKit`, a local package until it has a repo), kept in effect.ini and passed to the game
+  ShaderKit (matguitarist/ShaderKit), kept in effect.ini and passed to the game
   as GBARECOMP_METAL_EFFECT by our metal-effects patch (`Kit/MetalEffectsPatch.swift`). Controller buttons
   and effects need a build from recipe 2026.12.02.3; older profiles show the Rebuild banner.
 - **No mods, game updates or roll back** yet (M3 in `docs/STORIES.md`). The game's own launcher UI is

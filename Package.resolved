@@ -1,5 +1,5 @@
 {
-  "originHash" : "fa2d133d73c33cbae3d6e9bcc0641b949496bf84c1f4fbe4c17b0fbd7fc31f88",
+  "originHash" : "503712a7d93e582f60f695ada9f1a27f05e03ebf245b1b6e719faa03856fb57a",
   "pins" : [
     {
       "identity" : "apptestkit",
@@ -53,6 +53,15 @@
       "state" : {
         "revision" : "4664cb8f16dab9f2ccad228dccfad67b729b5d46",
         "version" : "0.2.1"
+      }
+    },
+    {
+      "identity" : "shaderkit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/matguitarist/ShaderKit",
+      "state" : {
+        "revision" : "3d8da7b8598245cabc05813cc9637fb728e121c5",
+        "version" : "0.1.0"
       }
     },
     {
