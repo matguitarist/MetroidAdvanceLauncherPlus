@@ -1,4 +1,5 @@
 import AppKit
+import AppShellUpdates
 import LogKitUI
 import MetroidAdvanceLauncherPlusKit
 import SwiftUI
