@@ -116,7 +116,7 @@ final class AppModel {
     /// S-043: each game's art from the player's media folder, found at launch and when a ROM is chosen.
     var gameArt: [Game: GameArt] = [:]
     /// S-048: the RetroAchievements account and each game's achievements.
-    let achievements = AchievementsModel()
+    let achievements = Achievements.makeLibrary()
     var showsArt = Store.isOverridden || UserDefaults.standard.object(forKey: AppModel.showsArtKey) as? Bool ?? true {
         didSet {
             if !Store.isOverridden { UserDefaults.standard.set(showsArt, forKey: AppModel.showsArtKey) }
@@ -222,6 +222,14 @@ final class AppModel {
         self.container = container
         logViewer = LogViewerModel(store: Store.log)
         for game in Game.allCases where rom(for: game) != nil { welcomeStates[game] = .ready }
+        // A token the site no longer accepts (a changed password) signs out now, not at the first page.
+        if !Store.isOverridden {
+            Task { [achievements, log] in
+                if case .rejected? = await achievements.store.checkSignIn() {
+                    log.post(.warning, "RetroAchievements refused the kept sign-in; signed out", source: "Achievements")
+                }
+            }
+        }
     }
 
     /// The open game's accepted ROM, kept where it is.
