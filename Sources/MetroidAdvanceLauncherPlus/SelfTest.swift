@@ -200,7 +200,7 @@ extension SelfTest {
         model.showGameLog()
         check("Show Log opens the run's log", model.logSheet?.log == model.lastGameFailure?.log && model.logSheet != nil)
         model.logSheet = nil
-        if let zip = model.reportProblem(reveal: false) {
+        if let zip = await model.reportProblem(reveal: false) {
             let names = Self.zipNames(zip)
             check("Report a Problem saves a zip with the log and about.txt, never the ROM",
                   names.contains("about.txt") && names.contains { $0.hasSuffix(".log") }
@@ -423,6 +423,10 @@ extension SelfTest {
             check("the Play page goes back to another profile", model.currentProfile != nil)
         }
         let folder = original.folder, id = original.uuid
+        // An earlier delete of the same name this minute already kept its saves there: they must stay.
+        let earlier = DataFolder.keptSaves.appending(path: ProfileName.dated(original.name, date: .now), directoryHint: .isDirectory)
+        try? fm.createDirectory(at: earlier, withIntermediateDirectories: true)
+        try? Data("earlier".utf8).write(to: earlier.appending(path: "earlier.srm"))
         model.delete(original, keepSaves: true)
         var keptFolder: URL?
         if case .kept(_, let folder) = model.profileMessage { keptFolder = folder }
@@ -430,7 +434,11 @@ extension SelfTest {
               keptFolder.map { fm.fileExists(atPath: $0.appending(path: "saves/save.srm").path) && fm.fileExists(atPath: $0.appending(path: "config.ini").path) } == true
               && keptFolder?.deletingLastPathComponent().lastPathComponent == "Kept Saves", keptFolder?.path ?? "none")
         check("the deleted profile and its files are gone", !fm.fileExists(atPath: folder.path) && !model.profiles.contains { $0.uuid == id })
+        check("an earlier profile's kept saves of the same name stay, beside the new ones",
+              fm.fileExists(atPath: earlier.appending(path: "earlier.srm").path) && keptFolder.map { $0.standardizedFileURL != earlier.standardizedFileURL } == true,
+              keptFolder?.lastPathComponent ?? "none")
         if let keptFolder { try? fm.removeItem(at: keptFolder) }
+        try? fm.removeItem(at: earlier)
         model.profileMessage = nil
     }
 

@@ -103,13 +103,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         _ = AppUpdater.shared
     }
 
-    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
-
-    /// The self-test's result becomes the exit code, after a normal quit.
-    func applicationWillTerminate(_ notification: Notification) {
-        SelfTest.exitIfRequested()
-    }
-}
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }}
 
 /// The app's state: the database, the sidebar, the Settings tab, and the log.
 @Observable
