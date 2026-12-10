@@ -42,7 +42,8 @@ let package = Package(
                            .product(name: "LogKitUI", package: "LogKit"), .product(name: "ProcessKit", package: "ProcessKit"),
                            .product(name: "ArchiveKit", package: "ArchiveKit"), .product(name: "DownloadKit", package: "DownloadKit"),
                            .product(name: "FileKit", package: "FileKit"), .product(name: "AppTestKit", package: "AppTestKit"),
-                           .product(name: "AchievementsKitUI", package: "AchievementsKit")],
+                           .product(name: "AchievementsKitUI", package: "AchievementsKit"),
+                           .product(name: "ShaderKitUI", package: "ShaderKit")],
             // App code runs on the main thread unless you say otherwise.
             swiftSettings: [.defaultIsolation(MainActor.self)],
             // Sparkle.framework sits in Contents/Frameworks (build.sh copies it).
