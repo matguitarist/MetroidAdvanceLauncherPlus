@@ -1,11 +1,12 @@
 import Foundation
 
 extension BuildRecipe {
-    /// Fusion's recipe in this version of the launcher. Tested 2026-12-02 on Apple silicon: built with
+    /// Fusion's recipe in this version of the launcher. 2026.12.09 takes GBALauncherKit 0.3.0's patch text
+    /// (comments only, same code). Tested 2026-12-02 on Apple silicon: built with
     /// Apple clang, 12,000 frames FULLY_STATIC, played past the first save room (docs/research/recomp.md).
     public static let fusion = BuildRecipe(
         game: .fusion,
-        version: "2026.12.02.3",
+        version: "2026.12.09",
         sources: [
             Source(name: "MetroidFusionRecomp", repository: URL(string: "https://github.com/Zaxaerith/MetroidFusionRecomp")!, commit: "fba4e71d75be0f072d6af7b5e8c26d16b4a1e1be", path: ""),
         ] + gbarecompSources,
@@ -18,11 +19,11 @@ extension BuildRecipe {
                              "--symbols", "symbols/imported_symbols.tsv", "--data-symbols", "symbols/imported_data_symbols.tsv"]
     )
 
-    /// Zero Mission's recipe. 2026.12.03 adds the sprite colour fix (S-045); 2026.12.03.1 the low-health beep and 21 kHz music switches (S-046). Tested 2026-12-02 on Apple silicon: 36,000 frames headless and the intro in a
+    /// Zero Mission's recipe. 2026.12.03 adds the sprite colour fix (S-045); 2026.12.03.1 the low-health beep and 21 kHz music switches (S-046); 2026.12.09 GBALauncherKit 0.3.0's patch text (comments only). Tested 2026-12-02 on Apple silicon: 36,000 frames headless and the intro in a
     /// window, on the same gbarecomp as Fusion (docs/research/zero-mission.md).
     public static let zeroMission = BuildRecipe(
         game: .zeroMission,
-        version: "2026.12.03.1",
+        version: "2026.12.09",
         sources: [
             Source(name: "MetroidZeroMissionRecomp", repository: URL(string: "https://github.com/Zaxaerith/MetroidZeroMissionRecomp")!, commit: "3bf47cd6c9bc1e4b52409a4608d3da2310255e7d", path: ""),
         ] + gbarecompSources,
