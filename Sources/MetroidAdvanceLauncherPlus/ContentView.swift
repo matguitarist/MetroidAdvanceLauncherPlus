@@ -384,7 +384,7 @@ enum SeedData {
             try? model.context.save()
         }
         if !model.profiles.contains(where: { $0.game == .fusion }) {
-            let profile = Profile(name: "Metroid Fusion", gameVersion: "2026.12.02.3")
+            let profile = Profile(name: "Metroid Fusion", gameVersion: Game.fusion.recipe.version)
             profile.installedAt = Date(timeIntervalSince1970: 1_795_100_000)
             profile.lastPlayedAt = Date.now.addingTimeInterval(-2 * 3600)
             profile.playTime = 8040
@@ -392,7 +392,7 @@ enum SeedData {
             try? model.context.save()
         }
         if model.profiles.count == 2 {
-            let practice = Profile(name: "Practice", gameVersion: "2026.12.02.3")
+            let practice = Profile(name: "Practice", gameVersion: Game.fusion.recipe.version)
             practice.installedAt = Date(timeIntervalSince1970: 1_794_500_000)
             practice.lastPlayedAt = Date.now.addingTimeInterval(-5 * 86400)
             practice.playTime = 1260
