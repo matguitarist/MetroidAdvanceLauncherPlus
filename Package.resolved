@@ -1,5 +1,5 @@
 {
-  "originHash" : "e14bb29ce42e162f08c30277b049cfcc91917d8b92510f0ea5b9d1ac741f0b19",
+  "originHash" : "3040981f244831342d4c06f6dd6c29df6af425343505f4a21e211f45ebc8dcae",
   "pins" : [
     {
       "identity" : "achievementskit",
@@ -60,8 +60,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/matguitarist/GBALauncherKit",
       "state" : {
-        "revision" : "17153240616fdf0c49f350b5592306ca51f9c797",
-        "version" : "0.4.1"
+        "revision" : "d8425f7569dc00f5ef6fce483eb16d1ebac79f55",
+        "version" : "0.4.2"
       }
     },
     {

@@ -16,7 +16,13 @@ extension BuildRecipe {
             Patch(name: "metal-effects", diff: metalEffects),
         ],
         generatorArguments: ["--config", "game.toml", "--config", "symbols/AMTE_symbols.toml",
-                             "--symbols", "symbols/imported_symbols.tsv", "--data-symbols", "symbols/imported_data_symbols.tsv"]
+                             "--symbols", "symbols/imported_symbols.tsv", "--data-symbols", "symbols/imported_data_symbols.tsv"],
+        notes: """
+        - Adds Metal display effects (Handheld LCD, CRT, Rounded pixels) in Settings › Effects.
+        - Adds customizable controller button bindings in Settings › Controls.
+        - Aligns shared GBA patches with GBALauncherKit.
+        - Keeps your saves and settings when rebuilding.
+        """
     )
 
     /// Zero Mission's recipe. 2026.12.03 adds the sprite colour fix (S-045); 2026.12.03.1 the low-health beep and 21 kHz music switches (S-046); 2026.12.09 GBALauncherKit 0.3.0's patch text (comments only). Tested 2026-12-02 on Apple silicon: 36,000 frames headless and the intro in a
@@ -35,7 +41,15 @@ extension BuildRecipe {
             Patch(name: "obj-color-first-target", diff: objColorFirstTarget),
             Patch(name: "zero-mission-options", diff: zeroMissionOptions),
         ],
-        romInSource: true
+        romInSource: true,
+        notes: """
+        - Fixes sprite colours during screen fades.
+        - Adds Clearer music (21 kHz) and a low-energy beep toggle in Settings › Sound.
+        - Adds Metal display effects (Handheld LCD, CRT, Rounded pixels) in Settings › Effects.
+        - Adds customizable controller button bindings in Settings › Controls.
+        - Aligns shared GBA patches with GBALauncherKit.
+        - Keeps your saves and settings when rebuilding.
+        """
     )
 
     /// The title refuses to configure without code generated from a real BIOS. With gbarecomp's
