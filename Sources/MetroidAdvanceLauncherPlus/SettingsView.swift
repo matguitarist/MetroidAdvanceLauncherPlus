@@ -257,6 +257,16 @@ struct UpdateSettings: View {
                     .disabled(!AppUpdater.shared.isAvailable)
             }
         }
+        Section("Game Sources") {
+            Toggle(isOn: $model.offersTestBuilds) {
+                Text("Offer test builds (latest upstream)")
+                Text("Allows rebuilding directly from the latest commit on GitHub. Untested; your current build and saves stay safe if a build fails.")
+            }
+            LabeledContent("Tested recipes \(BuildRecipe.fusion.version)") {
+                Button("Check Now") { Task { await model.checkForUpstreamUpdate(force: true) } }
+                    .disabled(model.checkingUpstream || model.install != nil)
+            }
+        }
     }
 
     static var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?" }

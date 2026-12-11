@@ -137,6 +137,15 @@ final class AppModel {
     var checksForUpdates = AppUpdater.shared.automaticallyChecks {
         didSet { AppUpdater.shared.automaticallyChecks = checksForUpdates }
     }
+    var offersTestBuilds = Store.isOverridden ? false : UserDefaults.standard.bool(forKey: AppModel.offersTestBuildsKey) {
+        didSet {
+            if !Store.isOverridden { UserDefaults.standard.set(offersTestBuilds, forKey: AppModel.offersTestBuildsKey) }
+        }
+    }
+    var upstreamStates: [Game: UpstreamCheckState] = Store.isOverridden ? [:] : (UpdateSchedule.readCache([Game: UpstreamCheckState].self, from: DataFolder.upstreamCache) ?? [:])
+    var checkingUpstream = false
+    var upstreamCheckError: String?
+    var showUpstreamChanges = false
 
     let container: ModelContainer
     var context: ModelContext { container.mainContext }
@@ -229,6 +238,7 @@ final class AppModel {
                     log.post(.warning, "RetroAchievements refused the kept sign-in; signed out", source: "Achievements")
                 }
             }
+            Task { await checkForUpstreamUpdate() }
         }
     }
 
