@@ -481,16 +481,6 @@
         }
       }
     },
-    "Back (View)": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Retour (Affichage)"
-          }
-        }
-      }
-    },
     "Back Up Now": {
       "localizations": {
         "fr": {
@@ -567,16 +557,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Agrandir la fenêtre"
-          }
-        }
-      }
-    },
-    "Bottom Button": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bouton du bas"
           }
         }
       }
@@ -1021,12 +1001,12 @@
         }
       }
     },
-    "Click a key, then press the new one. The keyboard and a controller work at the same time, and the left stick moves like the d-pad.": {
+    "Click a key or a controller button, then press the new one. The keyboard and a controller work at the same time, and the left stick moves like the d-pad.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cliquez sur une touche, puis appuyez sur la nouvelle. Le clavier et une manette fonctionnent en même temps, et le stick gauche se déplace comme la croix directionnelle."
+            "value": "Cliquez sur une touche ou un bouton de la manette, puis appuyez sur le nouveau. Le clavier et une manette fonctionnent en même temps, et le stick gauche se déplace comme la croix directionnelle."
           }
         }
       }
@@ -1131,6 +1111,26 @@
         }
       }
     },
+    "Controller icons: Universal Dynamic Input (CC0)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Icônes de manette : Universal Dynamic Input (CC0)"
+          }
+        }
+      }
+    },
+    "Controllers": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manettes"
+          }
+        }
+      }
+    },
     "Controls": {
       "localizations": {
         "fr": {
@@ -1147,46 +1147,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "copie"
-          }
-        }
-      }
-    },
-    "D-pad Down": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Croix bas"
-          }
-        }
-      }
-    },
-    "D-pad Left": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Croix gauche"
-          }
-        }
-      }
-    },
-    "D-pad Right": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Croix droite"
-          }
-        }
-      }
-    },
-    "D-pad Up": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Croix haut"
           }
         }
       }
@@ -1337,6 +1297,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "La licence de chaque filtre est en tête de ses fichiers"
+          }
+        }
+      }
+    },
+    "Each kind of controller keeps its own buttons. The game uses those of the one you used last when it starts.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque modèle de manette garde ses propres boutons. Au démarrage, le jeu prend ceux de la dernière manette utilisée."
           }
         }
       }
@@ -1811,16 +1781,6 @@
         }
       }
     },
-    "Home": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Accueil"
-          }
-        }
-      }
-    },
     "How the 240 × 160 picture is enlarged": {
       "localizations": {
         "fr": {
@@ -2141,16 +2101,6 @@
         }
       }
     },
-    "Left Button": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bouton de gauche"
-          }
-        }
-      }
-    },
     "Left Command": {
       "localizations": {
         "fr": {
@@ -2187,36 +2137,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Maj gauche"
-          }
-        }
-      }
-    },
-    "Left Shoulder": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bouton L"
-          }
-        }
-      }
-    },
-    "Left Stick Press": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Clic du stick gauche"
-          }
-        }
-      }
-    },
-    "Left Trigger": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gâchette gauche"
           }
         }
       }
@@ -3381,16 +3301,6 @@
         }
       }
     },
-    "Right Button": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bouton de droite"
-          }
-        }
-      }
-    },
     "Right Command": {
       "localizations": {
         "fr": {
@@ -3427,36 +3337,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Maj droite"
-          }
-        }
-      }
-    },
-    "Right Shoulder": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bouton R"
-          }
-        }
-      }
-    },
-    "Right Stick Press": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Clic du stick droit"
-          }
-        }
-      }
-    },
-    "Right Trigger": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gâchette droite"
           }
         }
       }
@@ -3831,16 +3711,6 @@
         }
       }
     },
-    "Start (Menu)": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Start (Menu)"
-          }
-        }
-      }
-    },
     "Stop": {
       "localizations": {
         "fr": {
@@ -3887,6 +3757,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fort"
+          }
+        }
+      }
+    },
+    "Swap A and B": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inverser A et B"
           }
         }
       }
@@ -4461,12 +4341,12 @@
         }
       }
     },
-    "Top Button": {
+    "Trades the controller's buttons for A and B. On a Game Boy Advance, A is on the right.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bouton du haut"
+            "value": "Échange les boutons de la manette pour A et B. Sur la Game Boy Advance, A est à droite."
           }
         }
       }

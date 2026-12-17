@@ -1,5 +1,6 @@
 import AppKit
-import GameController
+import ControllerKit
+import ControllerKitUI
 import MetroidAdvanceLauncherPlusKit
 import SwiftUI
 
@@ -279,18 +280,26 @@ struct SoundSettingsView: View {
 enum ControlTarget: Equatable {
     case button(GBAButton)
     case hotkey(GameHotkey)
+    /// A press on a controller; ControllerButtonPicker hears it.
+    case pad(GBAButton)
 }
 
 /// Settings › Controls (S-012): player 1's keys, the controller's layout, and the game's shortcuts.
 struct ControlsSettingsView: View {
     @Environment(AppModel.self) private var model
     @State private var settings = ControlSettings()
-    @State private var pad = PadMapping()
+    @State private var mappings = PadMappings()
     @State private var loadedFor: UUID?
     @State private var saveError: String?
-    @State private var controllers = ControllerMonitor()
     @State private var listening: ControlTarget?
     @State private var monitor: Any?
+
+    private var controllers: ControllerMonitor { model.controllers }
+    /// The buttons of the controller in use: each model keeps its own.
+    private var pad: PadMapping {
+        get { mappings[controllers.current] }
+        nonmutating set { mappings[controllers.current] = newValue }
+    }
 
     var body: some View {
         SettingsGamePicker()
@@ -301,12 +310,13 @@ struct ControlsSettingsView: View {
                     guard loadedFor == profile.uuid, old != new else { return }
                     save(profile)
                 }
-                .onChange(of: pad) { old, new in
+                .onChange(of: mappings) { old, new in
                     guard loadedFor == profile.uuid, old != new else { return }
                     save(profile)
                 }
                 .onChange(of: listening) { _, target in target == nil ? stopListening() : startListening() }
-                .onDisappear { listening = nil }
+                .onAppear { controllers.startWatchingPresses() }
+                .onDisappear { listening = nil; controllers.stopWatchingPresses() }
         } else {
             NotInstalledSection()
         }
@@ -333,6 +343,7 @@ struct ControlsSettingsView: View {
                     GridRow(alignment: .firstTextBaseline) {
                         HStack(spacing: Space.xs) {
                             Text(button.title)
+                                .foregroundStyle(isPressed(button) ? AnyShapeStyle(Palette.accentText) : AnyShapeStyle(.primary))
                             if let action = button.action {
                                 Text(action).foregroundStyle(.secondary)
                             }
@@ -345,6 +356,10 @@ struct ControlsSettingsView: View {
             }
             .tint(.primary)
             HStack {
+                if padEditable {
+                    Button("Swap A and B") { (pad.sources[.a], pad.sources[.b]) = (pad.sources[.b], pad.sources[.a]) }
+                        .help("Trades the controller's buttons for A and B. On a Game Boy Advance, A is on the right.")
+                }
                 Spacer()
                 Button("Restore Defaults") { settings.keys = ControlSettings.defaultKeys; pad = PadMapping() }
                     .disabled(settings.keys == ControlSettings.defaultKeys && pad == PadMapping())
@@ -353,12 +368,20 @@ struct ControlsSettingsView: View {
             Text("Player 1")
         } footer: {
             if padEditable {
-                Text("Click a key, then press the new one. The keyboard and a controller work at the same time, and the left stick moves like the d-pad.")
+                Text("Click a key or a controller button, then press the new one. The keyboard and a controller work at the same time, and the left stick moves like the d-pad.")
             } else {
                 Text("Click a key, then press the new one. The keyboard and a controller work at the same time. To change the controller's buttons, build the game again from its page: builds before 2026.12.02.2 have them fixed.")
             }
         }
         .disabled(model.isPlaying)
+        Section {
+            ConnectedControllersList(controllers, accent: Palette.accent)
+            ControllerIconsPicker(selection: Bindable(controllers).chosenIcons)
+        } header: {
+            Text("Controllers")
+        } footer: {
+            Text("Each kind of controller keeps its own buttons. The game uses those of the one you used last when it starts.")
+        }
         Section {
             ForEach(GameHotkey.allCases) { hotkey in
                 LabeledContent(hotkey.title) { hotkeyCell(hotkey) }
@@ -378,7 +401,8 @@ struct ControlsSettingsView: View {
     }
 
     private var connected: String {
-        controllers.names.isEmpty ? String(localized: "None connected") : controllers.names.formatted(.list(type: .and))
+        guard let current = controllers.current else { return String(localized: "None connected") }
+        return current.name ?? String(localized: "Controller")
     }
 
     // MARK: Controller
@@ -389,24 +413,37 @@ struct ControlsSettingsView: View {
     }
 
     @ViewBuilder private func padCell(_ button: GBAButton) -> some View {
+        let source = (padEditable ? pad.sources[button] : PadMapping.defaults[button]) ?? "none"
         if padEditable {
-            Picker(button.title, selection: Binding { pad.sources[button] ?? "none" } set: { pad.sources[button] = $0 }) {
-                ForEach(PadMapping.choices, id: \.self) { source in
-                    Text(PadTitle.title(source)).tag(source)
-                }
-                if let value = pad.sources[button], !PadMapping.choices.contains(value) {
-                    Text("Other (\(value))").tag(value)
-                }
-            }
-            .labelsHidden()
-            .pickerStyle(.menu)
-            .buttonStyle(.bordered)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityLabel(Text("Controller button for \(button.title)"))
-        } else {
-            Text(PadTitle.title(PadMapping.defaults[button] ?? "none"))
+            ControllerButtonPicker(String(localized: "Controller button for \(button.title)"),
+                                   selection: Binding { controllerButton(source) } set: { assign($0, to: button) },
+                                   isListening: Binding { listening == .pad(button) } set: { listening = $0 ? .pad(button) : nil },
+                                   monitor: controllers, choices: PadMapping.choices.compactMap(controllerButton),
+                                   unknown: source == "none" ? nil : String(localized: "Other (\(source))"))
+                .pressedHighlight(isPressed(button), accent: Palette.accent, cornerRadius: Radius.control)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        } else if let known = controllerButton(source) {
+            ControllerButtonLabel(known, on: controllers.iconFamily)
                 .foregroundStyle(.secondary)
+                .pressedHighlight(isPressed(button), accent: Palette.accent, cornerRadius: Radius.control)
         }
+    }
+
+    private func controllerButton(_ source: String) -> ControllerButton? {
+        ControllerButton(sdlSource: source, on: controllers.layoutFamily)
+    }
+
+    /// The button that had the new one gets this one's old one, so one press never does two things.
+    private func assign(_ new: ControllerButton?, to button: GBAButton) {
+        pad.sources.trade(new?.sdlSource(on: controllers.layoutFamily) ?? "none", to: button, unassigned: "none")
+    }
+
+    /// Whether the controller button that plays `button` is held down now.
+    private func isPressed(_ button: GBAButton) -> Bool {
+        // The game's second source for each direction is the left stick (up2, down2… in input.ini).
+        if padEditable, let direction = button.direction, controllers.leftStick.contains(direction) { return true }
+        let source = (padEditable ? pad.sources[button] : PadMapping.defaults[button]) ?? "none"
+        return controllerButton(source).map(controllers.pressed.contains) ?? false
     }
 
     // MARK: Keyboard
@@ -480,6 +517,7 @@ struct ControlsSettingsView: View {
                 return nil
             }
             switch target {
+            case .pad: break
             case .button(let button):
                 if event.type == .flagsChanged {
                     // A modifier counts when it goes down, not when it's released.
@@ -526,7 +564,7 @@ struct ControlsSettingsView: View {
         loadedFor = nil
         listening = nil
         settings = ControlSettings.read(game: profile.gameFolder)
-        pad = PadMapping.read(game: profile.gameFolder)
+        mappings = PadMappings.read(game: profile.gameFolder)
         saveError = nil
         loadedFor = profile.uuid
     }
@@ -535,7 +573,10 @@ struct ControlsSettingsView: View {
         guard !model.isPlaying else { return }
         do {
             try settings.write(game: profile.gameFolder)
-            if padEditable { try pad.write(game: profile.gameFolder) }
+            // Only a real change: showing the page must not make the file.
+            if padEditable, mappings != PadMappings.read(game: profile.gameFolder) {
+                try mappings.write(game: profile.gameFolder, controller: controllers.current)
+            }
             saveError = nil
         } catch {
             saveError = String(localized: "Unable to save the controls: \(error.localizedDescription)")
@@ -554,6 +595,17 @@ extension GBAButton {
         case .start: String(localized: "Start")
         case .select: String(localized: "Select")
         case .a, .b, .l, .r: name
+        }
+    }
+
+    /// The d-pad direction this is, if it's one.
+    var direction: ControllerButton? {
+        switch self {
+        case .up: .dpadUp
+        case .down: .dpadDown
+        case .left: .dpadLeft
+        case .right: .dpadRight
+        case .a, .b, .l, .r, .start, .select: nil
         }
     }
 
@@ -581,33 +633,6 @@ extension GameHotkey {
         case .volumeUp: String(localized: "Volume up")
         case .volumeDown: String(localized: "Volume down")
         case .displayPerf: String(localized: "Show frame rate")
-        }
-    }
-}
-
-/// Controller buttons by where they sit, so the names fit any controller.
-enum PadTitle {
-    static func title(_ source: String) -> String {
-        switch source {
-        case "dpup": String(localized: "D-pad Up")
-        case "dpdown": String(localized: "D-pad Down")
-        case "dpleft": String(localized: "D-pad Left")
-        case "dpright": String(localized: "D-pad Right")
-        case "a": String(localized: "Bottom Button")
-        case "b": String(localized: "Right Button")
-        case "x": String(localized: "Left Button")
-        case "y": String(localized: "Top Button")
-        case "leftshoulder": String(localized: "Left Shoulder")
-        case "rightshoulder": String(localized: "Right Shoulder")
-        case "lefttrigger+": String(localized: "Left Trigger")
-        case "righttrigger+": String(localized: "Right Trigger")
-        case "leftstick": String(localized: "Left Stick Press")
-        case "rightstick": String(localized: "Right Stick Press")
-        case "back": String(localized: "Back (View)")
-        case "start": String(localized: "Start (Menu)")
-        case "guide": String(localized: "Home")
-        case "none", "": String(localized: "Not set")
-        default: source
         }
     }
 }
@@ -649,30 +674,5 @@ enum KeyTitle {
         let key = parts.popLast() ?? ""
         let symbols = parts.map { ["ctrl": "⌃", "alt": "⌥", "shift": "⇧"][$0.lowercased()] ?? $0 }.joined()
         return symbols.isEmpty ? title(key) : "\(symbols) \(title(key))"
-    }
-}
-
-/// Names of the connected game controllers, kept current as they connect and disconnect.
-/// Ported from SM Launcher Plus.
-@MainActor @Observable
-final class ControllerMonitor {
-    private(set) var names: [String] = []
-    @ObservationIgnored private var observers: [NSObjectProtocol] = []
-
-    init() {
-        refresh()
-        for name in [Notification.Name.GCControllerDidConnect, .GCControllerDidDisconnect] {
-            observers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
-                MainActor.assumeIsolated { self?.refresh() }
-            })
-        }
-    }
-
-    private func refresh() {
-        names = Self.connected()
-    }
-
-    static func connected() -> [String] {
-        GCController.controllers().map { $0.vendorName ?? String(localized: "Controller") }
     }
 }

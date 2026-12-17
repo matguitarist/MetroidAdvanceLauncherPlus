@@ -1,6 +1,7 @@
 import AppKit
 import AppShellUpdates
 import AppTestKit
+import ControllerKit
 import FileKit
 import LogKit
 import LogKitUI
@@ -131,6 +132,8 @@ final class AppModel {
         }
     }
     var settingsTab: SettingsTab = .general
+    /// The connected controllers, for Settings › Controls and for the buttons a game starts with.
+    let controllers = ControllerMonitor.forApp(defaults: Store.isOverridden ? nil : .standard)
     var language = AppLanguage.current {
         didSet { language.apply() }
     }

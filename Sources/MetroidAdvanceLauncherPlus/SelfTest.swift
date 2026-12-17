@@ -1,6 +1,7 @@
 import AppKit
 import AppTestKit
 import ArchiveKit
+import ControllerKit
 import LogKit
 import ProcessKit
 import SwiftData
@@ -66,8 +67,8 @@ extension SelfTest {
             check("About shows each game's recipe or that it isn't built",
                   about.string.contains(String(localized: "\(Game.fusion.port) built from recipe \("2026.12.02")"))
                   && about.string.contains(String(localized: "\(Game.zeroMission.port) not built yet")), about.string)
-            check("About links to both games, gbarecomp, ShaderKit and their licenses",
-                  links == Set(Game.allCases.flatMap { [Credits.project($0), Credits.license($0)] } + [Credits.framework, Credits.frameworkLicense, Credits.shaderKit]), "\(links)")
+            check("About links to both games, gbarecomp, ShaderKit, the controller icons and their licenses",
+                  links == Set(Game.allCases.flatMap { [Credits.project($0), Credits.license($0)] } + [Credits.framework, Credits.frameworkLicense, Credits.shaderKit, ControllerIcons.creditURL]), "\(links)")
             check("About lists every pinned source with its commit",
                   !BuildRecipe.allSources.isEmpty && BuildRecipe.allSources.allSatisfy { $0.commitURL.absoluteString.hasSuffix("/commit/" + $0.commit) && $0.commit.count == 40 },
                   "\(BuildRecipe.allSources.count) sources")
@@ -302,6 +303,11 @@ extension SelfTest {
             model.context.delete(profile)
             try? model.context.save()
         }
+        // Every controller button the settings offer has its name and look on each kind of controller.
+        let unknown = PadMapping.choices.filter { source in
+            source != "none" && !ControllerFamily.allCases.allSatisfy { ControllerButton(sdlSource: source, on: $0) != nil }
+        }
+        check("every controller button offered is one ControllerKit knows", unknown.isEmpty, "\(unknown)")
         try? FileManager.default.createDirectory(at: profile.gameFolder, withIntermediateDirectories: true)
         var display = DisplaySettings()
         display.scale = 2
@@ -327,6 +333,19 @@ extension SelfTest {
         let keybinds = (try? String(contentsOf: GameSettingsFiles.keybinds(game: profile.gameFolder), encoding: .utf8)) ?? ""
         check("keys and shortcuts are written where the game reads them",
               keybinds.contains("a      = Space") && ControlSettings.read(game: profile.gameFolder) == controls, keybinds)
+        // Each controller keeps its own buttons, and the game gets those of the one in use.
+        let stadia = ConnectedController(name: "Stadia Controller"), pro = ConnectedController(name: "Pro Controller")
+        var mappings = PadMappings.read(game: profile.gameFolder)
+        mappings[stadia].sources.trade("b", to: .a, unassigned: "none")
+        do {
+            try mappings.write(game: profile.gameFolder, controller: stadia)
+            let swapped = PadMapping.read(game: profile.gameFolder).sources
+            check("swapping A and B on one controller reaches the game", swapped[.a] == "b" && swapped[.b] == "a", "\(swapped)")
+            try PadMappings.prepareLaunch(game: profile.gameFolder, controller: pro)
+            check("another controller starts with its own buttons", PadMapping.read(game: profile.gameFolder) == PadMapping())
+        } catch {
+            check("each controller's buttons are saved", false, error.localizedDescription)
+        }
     }
 
     /// S-043: art is found in the media folder and read in place; S-044: an emulator save is offered and imported.
