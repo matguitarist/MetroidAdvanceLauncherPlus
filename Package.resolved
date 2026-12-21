@@ -1,5 +1,5 @@
 {
-  "originHash" : "088319346ab68ebd78228aab383af1dc4baaa0bba7b19732b99a1f5b7814b855",
+  "originHash" : "5ee45e1c63d94666b4fc7f13d335c187877235dfa28dd39e419f03af03da1366",
   "pins" : [
     {
       "identity" : "achievementskit",
@@ -51,8 +51,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/matguitarist/DownloadKit",
       "state" : {
-        "revision" : "6252c3a027de01eb07a0c13888a45eb05809159e",
-        "version" : "0.3.0"
+        "revision" : "8e483091ddb445692b4aa346f9a5f59baef2b6bc",
+        "version" : "0.4.0"
       }
     },
     {
@@ -105,8 +105,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/matguitarist/ShaderKit",
       "state" : {
-        "revision" : "5e24a56731827f84d5c944db602ae0213ece21ec",
-        "version" : "0.2.0"
+        "revision" : "52504b60b50a668d9cd3497f1ead87670efc2510",
+        "version" : "0.2.1"
       }
     },
     {
