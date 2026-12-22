@@ -342,7 +342,7 @@ Acceptance:
 Status: todo
 
 ### S-047 Picture effects
-As the player, I pick a picture effect (LCD grid, arcade CRT, living-room TV, rounded pixels) for the game in Settings › Effects, with a live preview.
+As the player, I pick a picture effect (LCD grid, handheld colors, arcade CRT, living-room TV, rounded pixels) for the game in Settings › Effects, with a live preview.
 Screens: settings-effects
 Depends: S-010
 Notes:
