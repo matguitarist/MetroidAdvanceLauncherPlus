@@ -1,11 +1,18 @@
 # Metroid Advance Launcher Plus
 
+> [Version française](README.fr.md)
+
 A native Apple silicon Mac launcher that builds and plays the native ports of the two Game Boy Advance
 Metroids, [MetroidFusionRecomp](https://github.com/Zaxaerith/MetroidFusionRecomp) and
 [MetroidZeroMissionRecomp](https://github.com/Zaxaerith/MetroidZeroMissionRecomp), from your own ROMs,
 right on your Mac.
 
 **[Download Metroid Advance Launcher Plus](https://github.com/matguitarist/MetroidAdvanceLauncherPlus/releases/latest/download/MetroidAdvanceLauncherPlus.dmg)** (macOS 26 or later, Apple silicon)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/play-dark.webp">
+  <img src="docs/screenshots/play-light.webp" alt="Metroid Advance Launcher Plus Play page for Metroid Fusion and Zero Mission">
+</picture>
 
 You need your own copy of Metroid Fusion (USA), Metroid: Zero Mission (USA), or both. Metroid Advance
 Launcher Plus never downloads, copies or ships a ROM, a BIOS or any Nintendo art, and includes no game files:
@@ -15,6 +22,18 @@ compiles it there. No BIOS file is needed.
 Building needs Apple's free Command Line Tools; Metroid Advance Launcher Plus offers to install them. It fetches
 everything else itself, pinned and checked: CMake and Ninja from their releases, and SDL2 and FreeType built
 from source. No Homebrew needed. A first build takes about three minutes.
+
+## What it does
+
+- **Verifies your ROMs in place** (`.gba`, `.zip`, or `.7z`) for *Metroid Fusion* (USA) and *Metroid: Zero Mission* (USA).
+- **Profiles & save backups:** separate profiles per game with automatic zipped save backups, emulator save import, and per-profile settings.
+- **Metal display effects & controls:** Handheld LCD, Handheld colors, Arcade CRT, Living room TV, and Rounded pixels via [ShaderKit](https://github.com/matguitarist/ShaderKit), plus per-controller button mappings and optional Zero Mission audio tweaks.
+- **RetroAchievements & updates:** shows RetroAchievements progress and offers one-click rebuilds when upstream ports publish a new release.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/profiles-dark.webp">
+  <img src="docs/screenshots/profiles-light.webp" alt="Metroid Advance Launcher Plus Profiles view">
+</picture>
 
 ## Build the launcher
 

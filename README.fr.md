@@ -1,11 +1,18 @@
 # Metroid Advance Launcher Plus
 
+> [English version](README.md)
+
 Un lanceur natif pour Mac Apple silicon qui compile et lance les portages natifs des deux Metroid de la
 Game Boy Advance, [MetroidFusionRecomp](https://github.com/Zaxaerith/MetroidFusionRecomp) et
 [MetroidZeroMissionRecomp](https://github.com/Zaxaerith/MetroidZeroMissionRecomp), à partir de vos propres
 ROM, directement sur votre Mac.
 
 **[Télécharger Metroid Advance Launcher Plus](https://github.com/matguitarist/MetroidAdvanceLauncherPlus/releases/latest/download/MetroidAdvanceLauncherPlus.dmg)** (macOS 26 ou plus récent, Apple silicon)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/play-dark.webp">
+  <img src="docs/screenshots/play-light.webp" alt="Page Jouer de Metroid Advance Launcher Plus">
+</picture>
 
 Il vous faut votre propre copie de Metroid Fusion (USA), de Metroid: Zero Mission (USA), ou des deux. Metroid
 Advance Launcher Plus ne télécharge, ne copie et ne distribue jamais de ROM, de BIOS ni aucune image de Nintendo,
