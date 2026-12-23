@@ -24,6 +24,14 @@ struct MetroidAdvanceLauncherPlusApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @State private var model = AppModel(container: Store.makeContainer())
 
+    init() {
+        ThemeStore.configure(brand: AccentOption(
+            id: "brand",
+            name: "Fusion Blue",
+            shades: .init(light: 0x8AB8F2, base: 0x1257B8, deep: 0x0E4A9E)
+        ))
+    }
+
     var body: some Scene {
         Window("Metroid Advance Launcher Plus", id: "main") {
             ContentView()
