@@ -1,5 +1,5 @@
 {
-  "originHash" : "6e95c13f41d044744e0ae0707c431c440f22d12600f0a874a2585d80276ce7db",
+  "originHash" : "44d5efdbf58a738649d96c3377797fb1b3a6f6e56723b5acbaa14878819154eb",
   "pins" : [
     {
       "identity" : "achievementskit",
@@ -114,8 +114,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/matguitarist/ShaderKit",
       "state" : {
-        "revision" : "0b5305bef64d4253b0585a8efe7be46538665efe",
-        "version" : "0.4.0"
+        "revision" : "0a62fa095e457d082a211d4a0d5d09bb2a56f8ea",
+        "version" : "0.4.1"
       }
     },
     {
