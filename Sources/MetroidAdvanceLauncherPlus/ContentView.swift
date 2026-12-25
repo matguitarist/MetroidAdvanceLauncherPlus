@@ -136,19 +136,6 @@ struct PlayPage: View {
     }
 }
 
-/// Centred in the window, and scrolls when the window is too short for it, so the page never spills
-/// under the title bar (which also blanked the sidebar).
-struct ScrollsWhenTall: ViewModifier {
-    func body(content: Content) -> some View {
-        GeometryReader { proxy in
-            ScrollView {
-                content.frame(maxWidth: .infinity, minHeight: proxy.size.height)
-            }
-            .scrollBounceBehavior(.basedOnSize)
-        }
-    }
-}
-
 /// S-031: this profile was built from an older recipe. Rebuild keeps its saves and settings.
 struct RebuildBanner: View {
     @Environment(AppModel.self) private var model
@@ -291,7 +278,7 @@ struct ProfileSummary: View {
             }
         }
         .padding(Space.section)
-        .modifier(ScrollsWhenTall())
+        .scrollsWhenTall()
         .confirmationDialog("Stop the game?", isPresented: $model.confirmStop) {
             Button("Stop", role: .destructive) { model.stopGame() }
             Button("Keep Playing", role: .cancel) {}
